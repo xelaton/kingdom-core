@@ -169,7 +169,7 @@ Players read pull request titles there, so write titles the way you would tell a
 
 **Progress bar in #updates:** `update-progress.py` (cron, every minute) posts one message when a new batch of changes
 starts its tests and edits it as the update moves: tests, merge, build, server restart, live, with a bar, a percentage
-and about when it will be live. A batch that fails is marked "held back". Off: `touch ~/kingdom-core-server/update-progress.off`.
+and about when it will be live. A batch that fails is marked "held back". When a bar showed an update, the separate notes post is skipped. Off: `touch ~/kingdom-core-server/update-progress.off`.
 Log: `logs/update-progress.log`. It uses GitHub's public API without a token (about 40 calls an hour while an update is on its way).
 
 **Xela answers players' questions (optional):** with the bot token set, `setup.sh` also installs Xela, the Discord
