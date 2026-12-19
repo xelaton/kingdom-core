@@ -1,0 +1,12 @@
+name = "Kingdom Core"
+version = "f8cb8f0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "475de90a2224799bb93971898edede6d37cdb9c6dec80e93c76a66f7a5903530"
+
+[versions]
+minecraft = "1.21.1"
+neoforge = "21.1.268"

@@ -1,0 +1,8 @@
+name = "GeckoLib"
+filename = "geckolib-neoforge-1.21.1-4.7.7.jar"
+side = "client"
+
+[download]
+url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/software/bernie/geckolib/geckolib-neoforge-1.21.1/4.7.7/geckolib-neoforge-1.21.1-4.7.7.jar"
+hash-format = "sha256"
+hash = "76e064429eaef69c5cc2e9a6b7d15fb44d513370bbf03b39c864277c68ac8629"

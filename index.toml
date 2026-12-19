@@ -1,0 +1,114 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/iris.properties"
+hash = "7966686d72372b327f9d0a3b217d293f0c414200112889a5259402cec3a62478"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/default_radar_categories_client.json"
+hash = "9ed0631cc760760ba8438f7630efbb0e0e4d7ec15279b0673a0c39d876e17a73"
+preserve = true
+
+[[files]]
+file = "mods/ambientsounds.pw.toml"
+hash = "8c76a03f2e750dcd00f7344345fb16dcced7822a82fdce339c91553da5c9d889"
+metafile = true
+
+[[files]]
+file = "mods/better-combat.pw.toml"
+hash = "8bfb45cac866c4af98a59f94412b0715bf88910ee4d598bd41e5376546d6f51c"
+metafile = true
+
+[[files]]
+file = "mods/cloth-config.pw.toml"
+hash = "56b2a5466ed434e704726254c51e08b916533a711a9eb668dc453b1db2e63cda"
+metafile = true
+
+[[files]]
+file = "mods/creativecore.pw.toml"
+hash = "1576acf69e8324290528bc81ceac45f265c86d9b5a6747b468003a5a8a4c502f"
+metafile = true
+
+[[files]]
+file = "mods/curios.pw.toml"
+hash = "3581e034a99350d4d1a5ef1337c848cdcdc6b1d866aece3d542992f78dca6f7f"
+metafile = true
+
+[[files]]
+file = "mods/fantasy_armor.pw.toml"
+hash = "079fd37eb20e1c128a12c820fd00a2f945250743e8065496848d23e602dfb8b2"
+metafile = true
+
+[[files]]
+file = "mods/fantasy_weapons.pw.toml"
+hash = "bc00ed72cf9b4ef665d0b0e9a9ad07ea22b9d12604306da8d501d41b4af181ea"
+metafile = true
+
+[[files]]
+file = "mods/geckolib.pw.toml"
+hash = "22e0c16c556176acb987912077e6f1428742398548c753a823504782df376770"
+metafile = true
+
+[[files]]
+file = "mods/iris.pw.toml"
+hash = "94460d8a7199795c5a968eeb1a5e5c39424781653dbe290659932265bc858594"
+metafile = true
+
+[[files]]
+file = "mods/kingdom_core-0.1.0.jar"
+hash = "877e91ee6984740fa42125075efe81a7fca0501c86e893129c8469935e479d62"
+
+[[files]]
+file = "mods/lambdynamiclights.pw.toml"
+hash = "0d065c7c26ba78ce1a62c04227f2e03afc55ba50bf8e1e1bfff8e18d0a374c7a"
+metafile = true
+
+[[files]]
+file = "mods/lithostitched.pw.toml"
+hash = "4c56cd6fed45c006b582494b40e95bc3d01933c778ab5f5fdf223e752c3d99b2"
+metafile = true
+
+[[files]]
+file = "mods/playeranimator.pw.toml"
+hash = "1a1f18688311f6be9e959279fdb1be1cb5d101bac982245bba8fc8984c9715f3"
+metafile = true
+
+[[files]]
+file = "mods/regions-unexplored.pw.toml"
+hash = "61ba7757e3977e4e7cecf1943a78fa134994c09f02af455e59949959d9c81e67"
+metafile = true
+
+[[files]]
+file = "mods/sodium.pw.toml"
+hash = "ca085563b7c593cc8be27adcd84b172ea0f975ffa0e47aacb0ae26b00919e1bf"
+metafile = true
+
+[[files]]
+file = "mods/twilightforest.pw.toml"
+hash = "ef609f2f34f7465f745bdabb5b6ddb8b97b3d02fa449558ca8ac5fd41f034d0f"
+metafile = true
+
+[[files]]
+file = "mods/xaeros-minimap.pw.toml"
+hash = "21e72c9fdaa60d25bbfca21110464509d8fd9e9a927a897a7590a370362c7d2d"
+metafile = true
+
+[[files]]
+file = "mods/xaeros-world-map.pw.toml"
+hash = "17fb289d4785d06b98a2168533e7ff4a234111605cb25696e2b5db0407a61596"
+metafile = true
+
+[[files]]
+file = "servers.dat"
+hash = "6f491f5cf40c6b75b46043b163e2068b712dc915f868a9240bc3184c1440703b"
+
+[[files]]
+file = "shaderpacks/ComplementaryReimagined_r5.10.1.zip.txt"
+hash = "59af5fe50981303ef692b486e7401cbf261992419cad72d790bd5f3c40619c75"
+preserve = true
+
+[[files]]
+file = "shaderpacks/complementary-reimagined.pw.toml"
+hash = "0d5d3d3a077d5a08758e7849632f6357c6f828d4da3f9e0dec18322344833c75"
+metafile = true

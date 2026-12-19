@@ -1,0 +1,5 @@
+#Kingdom Core shader settings: easier to see in shadows, at night and underground (docs/lighting.md)
+AMBIENT_MULT=160
+CAVE_LIGHTING=1000
+LIGHT_COLOR_MULTS=true
+LIGHT_NIGHT_I=2.00
