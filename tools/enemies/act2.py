@@ -1173,7 +1173,230 @@ def make_oathbreaker(name="oathbreaker", seed=58):
     return g.img
 
 
-ACT2 = ["drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker"]
+ASH = Ramp("1e1c1c", "353230", "4e4a46", "6c6762", "8e8882")              # ash-grey dead flesh and plate
+MANTLE = Ramp("1a1022", "2c1a38", "422852", "5c3a6c", "7a5288")          # faded royal purple
+EMBERS = Ramp("6a3a08", "c27a14", "ffc23a", "fff0a8")                    # the cold gold burning in the helm
+SHARDS = (Ramp("1a6a5a", "3ac2a4", "7affd8", "e6fff6"),                  # tideglass (the Bishop)
+          Ramp("7a2a06", "c8520e", "ff8a2a", "ffd08a"),                  # emberiron (the Titan)
+          Ramp("7a4a06", "c88a14", "ffc23a", "ffeea0"),                  # heartwood (the Rootmother)
+          Ramp("123a6a", "2a72c0", "5ab4ff", "d0ecff"),                  # stormscale (the Wyrm)
+          Ramp("3a1a6a", "6e42b8", "b07aff", "ead8ff"),                  # echo silver (the Choir)
+          Ramp("5a0a06", "a8180e", "ff3a2a", "ffb0a0"))                  # oathsteel (Aldric)
+
+
+def make_hollow_king(name="hollow_king", seed=60):
+    """The Hollow King (Act 2 final boss): the last king of the old realm, gone hollow. A tall, gaunt figure in ash-grey
+    plate under a long faded-purple mantle, a hollow open-faced helm with two cold-gold eyes in the dark, and a cracked
+    gold crown with six sockets, each holding a coloured Crown Shard (one per Act 2 boss). A long royal sword.
+    The "crown" bone is hidden by the *_crownless animations and blown apart by "shatter" (phase 3).
+    Refs: Dark Souls' Gwyn (burnt-out king, final duel), Elden Ring's Godfrey/Radagon (king who borrows powers),
+    Hollow Knight's Pale King (hollow royal silhouette); kept original."""
+    g = S.Model(name, 256, 256, seed)
+    plate = Mat(ASH, seed=seed, scale=1.6, lo=0.3, hi=0.7)
+    plate_l = Mat(ASH, mid=3, seed=seed + 1, scale=1.6, lo=0.3, hi=0.7)
+    gold = Mat(TRIM, seed=seed + 2, scale=1.2, lo=0.35, hi=0.62)
+    robe = Mat(MANTLE, seed=seed + 3, scale=2.0, streak=True)
+    mantle = S.ragged_plane(Mat(MANTLE, mid=1, seed=seed + 4, scale=2.0, streak=True, ao=False), var=6, holes=0.1, seed=seed)
+    fur = Mat(BONE, mid=2, seed=seed + 5, scale=2.4)
+    blade_m = Mat(IRON, mid=3, seed=seed + 6, scale=1.0, lo=0.4, hi=0.6)
+    leather = Mat(SOOT, mid=2, seed=seed + 7, scale=1.4)
+
+    def helm_paint(geo, f):
+        plate(geo, f)
+        fx, fy, w, h = f["north"]                                  # 8 x 10
+        rect(geo, f, "north", 2, 2, w - 4, h - 3, ASH[0])          # the hollow under the open face
+        rect(geo, f, "north", 2, 4, 1, 1, EMBERS[2]); rect(geo, f, "north", w - 3, 4, 1, 1, EMBERS[2])   # cold gold eyes
+        put(geo, f, "north", 2, 3, EMBERS[1]); put(geo, f, "north", w - 3, 3, EMBERS[1])
+        rect(geo, f, "north", 3, h - 3, w - 6, 1, ASH[1])          # a jaw line in the dark
+        rect(geo, f, "north", 0, 0, w, 1, TRIM[1])                 # brow band
+
+    def crown_paint(geo, f):
+        gold(geo, f)
+        for face in ("north", "south", "east", "west"):
+            fx, fy, w, h = f[face]
+            rect(geo, f, face, 0, h - 1, w, 1, TRIM[1])
+            for x in range(1, w, 3):                               # cracks
+                put(geo, f, face, x, int(S._h(x, seed + len(face)) * h), TRIM[0])
+
+    def robe_paint(geo, f):
+        robe(geo, f)
+        for face in ("north", "south"):
+            fx, fy, w, h = f[face]
+            rect(geo, f, face, w // 2 - 1, 0, 2, h, TRIM[1])       # gold seam down the front
+            rect(geo, f, face, 0, 0, w, 1, TRIM[2])
+            for x in range(w):                                     # burnt hem
+                for y in range(h - 1 - int(S._h(x, seed + 3) * 3), h):
+                    put(geo, f, face, x, y, (0, 0, 0, 0) if S._h(x, y) > 0.5 else ASH[0])
+
+    def blade_paint(geo, f):
+        blade_m(geo, f)
+        for face in ("east", "west"):
+            fx, fy, w, h = f[face]                                 # 20 long x 3 tall
+            rect(geo, f, face, 0, 1, w, 1, EMBERS[0])              # a dim gold fuller
+            put(geo, f, face, 0, 0, (0, 0, 0, 0)); put(geo, f, face, 0, h - 1, (0, 0, 0, 0))  # point
+            for x in range(3, w, 5):
+                put(geo, f, face, x, 2, IRON[1])                   # nicks
+
+    root = g.bone("root", (0, 0, 0))
+    body = g.bone("body", (0, 13, 0), root)
+    g.cube(body, (-4.5, 13, -2.5), (9, 13, 5), plate)                                      # gaunt cuirass
+    g.cube(body, (-3.5, 19, -3), (7, 6, 1), plate_l)                                       # sunken chest plate
+    g.cube(body, (-5, 13, -3), (10, 2, 6), gold)                                           # royal belt
+    g.cube(body, (-6.5, 24, -3.5), (13, 3, 7), fur)                                        # bone-grey fur collar
+    g.cube(body, (-4.5, 3, -2.8), (9, 10, 5.6), robe_paint)                                # long robe skirt
+    g.plane(body, (-6.5, -1, 3.9), 13, 26, mantle)                                         # mantle, down to the ground
+    head = g.bone("head", (0, 26, 0), body)
+    g.cube(head, (-4, 26, -4), (8, 10, 8), helm_paint)                                     # hollow helm
+    crown = g.bone("crown", (0, 36, 0), head)
+    for o, sz in (((-4.5, 36, -4.5), (9, 2, 1)), ((-4.5, 36, 3.5), (9, 2, 1)),
+                  ((-4.5, 36, -3.5), (1, 2, 7)), ((3.5, 36, -3.5), (1, 2, 7))):
+        g.cube(crown, o, sz, crown_paint)                                                  # cracked crown band (open ring)
+    for i, (x, z) in enumerate(((-4.5, -4.5), (-0.5, -4.8), (3.5, -4.5), (3.5, 3.5), (-0.5, 3.8), (-4.5, 3.5))):
+        g.cube(crown, (x, 38, z), (1, 3 if i % 3 == 1 else 2, 1), gold)                   # tines
+        shard = Mat(SHARDS[i], seed=seed + 20 + i, scale=0.8, lo=0.4, hi=0.6)
+        g.cube(crown, (x - 0.5, 36, z - 0.6 if z < 0 else z + 0.6), (2, 2, 1), shard)   # Crown Shard in its socket
+    for side, sx in (("right", -1), ("left", 1)):
+        xo = lambda a, w: (a if sx > 0 else -a - w)  # noqa: E731
+        arm = g.bone(f"{side}_arm", (5.5 * sx, 25, 0), body)
+        g.cube(arm, (xo(4, 5), 22, -3), (5, 5, 6), plate_l)                                # pauldron
+        g.cube(arm, (xo(4.5, 3), 12, -1.5), (3, 12, 3), plate)                             # long thin arm
+        g.cube(arm, (xo(4, 4), 9, -2), (4, 4, 4), plate_l)                                 # gauntlet
+        leg = g.bone(f"{side}_leg", (2.2 * sx, 13, 0), root)
+        g.cube(leg, (xo(0, 4), 0, -2), (4, 13, 4), plate)
+        g.cube(leg, (xo(0, 4), 0, -3), (4, 2, 5), plate_l)                                 # sabaton
+    sword = g.bone("sword", (-6.5, 10, -1), "right_arm")
+    g.cube(sword, (-7.5, 9.5, -3), (2, 2, 4), leather)                                     # grip
+    g.cube(sword, (-8, 9, 1), (3, 3, 2), gold)                                             # pommel
+    g.cube(sword, (-10.5, 9.5, -4), (8, 2, 1), gold)                                       # crossguard
+    g.cube(sword, (-7, 9, -24), (1, 3, 20), blade_paint)                                   # long royal blade
+
+    # ---- animations (HollowKing.java) ----------------------------------------------------------------------------
+    worn = {"crown": {"scale": keys((0, [1, 1, 1]))}}
+    gone = {"crown": {"scale": keys((0, [0, 0, 0]))}}
+    I = 3.2
+    idle = {
+        "body": {"rotation": osc(I, (1.5, 0, 0), (6, 0, 0))},                          # a tired stoop
+        "head": {"rotation": osc(I, (2, 5, 0), (4, 0, 0), 0.7)},
+        "right_arm": {"rotation": osc(I, (2, 0, 0), (-15, 0, 8))},                     # sword trailing low
+        "left_arm": {"rotation": osc(I, (3, 0, 0), (-5, 0, -6), 0.4)},
+    }
+    W = 1.5
+    walk = {
+        "root": {"position": osc(W, (0, 0.4, 0), freq=2)},
+        "body": {"rotation": osc(W, (0, 4, 0), (8, 0, 0))},
+        "right_leg": {"rotation": osc(W, (24, 0, 0))}, "left_leg": {"rotation": osc(W, (24, 0, 0), phase=3.1416)},
+        "right_arm": {"rotation": osc(W, (6, 0, 0), (-20, 0, 8), 3.1416)},
+        "left_arm": {"rotation": osc(W, (14, 0, 0), (-5, 0, -6))},
+    }
+    D = 2.0
+    dazed = {  # kneels, the sword planted, head bowed (the "spent" window)
+        "root": {"position": keys((0, [0, -4.5, 0]))},
+        "body": {"rotation": osc(D, (2, 0, 2), (26, 0, 0))},
+        "head": {"rotation": osc(D, (3, 0, 5), (24, 0, 0), 0.5)},
+        "right_leg": {"rotation": keys((0, [-80, 0, 0]))}, "left_leg": {"rotation": keys((0, [20, 0, 0]))},
+        "right_arm": {"rotation": osc(D, (2, 0, 0), (-60, 0, 0))},
+        "left_arm": {"rotation": osc(D, (3, 0, 0), (-60, 0, 0), 0.6)},
+    }
+    # crownless: same bones, quicker and more hunched
+    idle_b = {**idle, "body": {"rotation": osc(2.0, (2.5, 0, 0), (12, 0, 0))}, "head": {"rotation": osc(2.0, (4, 8, 0), (8, 0, 0), 0.7)}}
+    walk_b = {**walk, "body": {"rotation": osc(W, (0, 6, 0), (14, 0, 0))}}
+    attack = {
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.3, [-150, 0, 10]), (0.5, [-40, 0, -10]), (0.9, [-15, 0, 8]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.3, [-6, 15, 0]), (0.5, [16, -10, 0]), (0.9, [6, 0, 0]))},
+    }
+
+    def combo_anim(hit3):
+        """Cut at 0.6 s, back cut at 1.2 s, sword raised high, overhead lands at hit3 s (Java HIT3 / HIT3_CROWNLESS)."""
+        up, top, end = 1.4, hit3 - 0.15, hit3 + 0.1
+        return {
+            "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.4, [-80, 50, 0]), (0.6, [-80, -60, 0]), (0.95, [-90, -60, 0]),
+                                           (1.2, [-80, 50, 0]), (up, [-175, 0, 0]), (top, [-180, 0, 0]), (hit3, [-35, 0, 0]), (end, [-35, 0, 0]))},
+            "left_arm": {"rotation": keys((0, [-5, 0, -6]), (up, [-175, -10, 0]), (top, [-180, -10, 0]), (hit3, [-40, 0, 0]), (end, [-5, 0, -6]))},
+            "body": {"rotation": keys((0, [6, 0, 0]), (0.4, [0, 25, 0]), (0.6, [8, -25, 0]), (0.95, [6, -25, 0]), (1.2, [8, 25, 0]),
+                                      (up, [-12, 0, 0]), (top, [-14, 0, 0]), (hit3, [28, 0, 0]), (end, [26, 0, 0]))},
+            "right_leg": {"rotation": keys((0, [0, 0, 0]), (top, [-10, 0, 0]), (hit3, [-30, 0, 0]), (end, [-28, 0, 0]))},
+            "left_leg": {"rotation": keys((0, [0, 0, 0]), (hit3, [20, 0, 0]), (end, [20, 0, 0]))},
+        }
+    # Ash step (0.9 s windup): sinks into ash, gone (scaled to nothing), back behind you and cleaves at 1.0 s.
+    ash_step = {
+        "root": {"scale": keys((0, [1, 1, 1]), (0.5, [1, 0.6, 1]), (0.8, [0.05, 0.05, 0.05]), (0.9, [0.05, 0.05, 0.05]), (1.0, [1, 1, 1])),
+                 "position": keys((0, [0, 0, 0]), (0.8, [0, -6, 0]), (0.9, [0, -6, 0]), (1.0, [0, 0, 0]))},
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.9, [-100, 70, 0]), (1.1, [-90, -80, 0]), (1.5, [-15, 0, 8]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.9, [0, 40, 0]), (1.1, [10, -40, 0]), (1.5, [6, 0, 0]))},
+    }
+    # Rise (2.5 s, 66%): sword planted, arms out, head back; the shards flare (crown grows a little and pulses).
+    rise = {
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.5, [-40, 0, 60]), (2.0, [-40, 0, 70]), (2.5, [-15, 0, 8]))},
+        "left_arm": {"rotation": keys((0, [-5, 0, -6]), (0.5, [-40, 0, -60]), (2.0, [-40, 0, -70]), (2.5, [-5, 0, -6]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.5, [-30, 0, 0]), (2.0, [-35, 0, 0]), (2.5, [0, 0, 0]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.5, [-10, 0, 0]), (2.0, [-12, 0, 0]), (2.5, [6, 0, 0]))},
+        "crown": {"scale": keys((0, [1, 1, 1]), (0.6, [1.25, 1.25, 1.25]), (0.9, [1.1, 1.1, 1.1]), (1.2, [1.25, 1.25, 1.25]),
+                                (1.5, [1.1, 1.1, 1.1]), (1.8, [1.25, 1.25, 1.25]), (2.5, [1, 1, 1]))},
+    }
+    # Shatter (2.5 s, 25%): clutches his head, the crown swells and bursts (scale to 0 at 1.2 s), he roars.
+    shatter = {
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.4, [-150, 0, 40]), (1.2, [-160, 0, 40]), (1.5, [-30, 0, 60]), (2.5, [-15, 0, 8]))},
+        "left_arm": {"rotation": keys((0, [-5, 0, -6]), (0.4, [-150, 0, -40]), (1.2, [-160, 0, -40]), (1.5, [-30, 0, -60]), (2.5, [-5, 0, -6]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.4, [20, 0, 0]), (1.2, [25, 10, 0]), (1.5, [-40, 0, 0]), (2.2, [-35, 0, 0]), (2.5, [8, 0, 0]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.4, [24, 0, 0]), (1.2, [26, 0, 0]), (1.5, [-14, 0, 0]), (2.5, [12, 0, 0]))},
+        "crown": {"scale": keys((0, [1, 1, 1]), (0.9, [1.2, 1.2, 1.2]), (1.15, [1.4, 1.4, 1.4]), (1.2, [0, 0, 0]), (2.5, [0, 0, 0]))},
+    }
+    E = 1.6  # echoes: 1.2 s telegraph (Java ECHO_WINDUP 24), the move lands at 1.2 s
+    echo_toll = {  # raises the sword like a bell clapper and strikes the ground
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.6, [-170, 0, 0]), (1.1, [-175, 0, 0]), (1.2, [-60, 0, 0]), (E, [-15, 0, 8]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.6, [-10, 0, 0]), (1.2, [30, 0, 0]), (E, [6, 0, 0]))},
+    }
+    echo_slam = {  # both hands overhead, a whole-body slam
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.7, [-175, 0, 10]), (1.1, [-180, 0, 10]), (1.2, [-20, 0, 0]), (E, [-15, 0, 8]))},
+        "left_arm": {"rotation": keys((0, [-5, 0, -6]), (0.7, [-175, 0, -10]), (1.1, [-180, 0, -10]), (1.2, [-20, 0, 0]), (E, [-5, 0, -6]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (0.7, [-16, 0, 0]), (1.2, [34, 0, 0]), (E, [6, 0, 0]))},
+        "root": {"position": keys((0, [0, 0, 0]), (0.7, [0, 2, 0]), (1.2, [0, -2, 0]), (E, [0, 0, 0]))},
+    }
+    echo_roots = {  # plants the sword point down; roots answer
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.6, [-120, 0, 0]), (1.2, [-30, 0, 0]), (E, [-15, 0, 8]))},
+        "left_arm": {"rotation": keys((0, [-5, 0, -6]), (0.6, [-120, 0, 0]), (1.2, [-30, 0, 0]), (E, [-5, 0, -6]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (1.2, [28, 0, 0]), (E, [6, 0, 0]))},
+    }
+    echo_lightning = {  # sword raised to the sky, then swept down
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.5, [-180, 0, 0]), (1.1, [-180, 0, 0]), (1.2, [-80, 0, 20]), (E, [-15, 0, 8]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.5, [-30, 0, 0]), (1.1, [-30, 0, 0]), (E, [0, 0, 0]))},
+    }
+    echo_chord = {  # arms wide, head back, a silent scream
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (0.6, [-80, 0, 80]), (1.2, [-90, 0, 90]), (E, [-15, 0, 8]))},
+        "left_arm": {"rotation": keys((0, [-5, 0, -6]), (0.6, [-80, 0, -80]), (1.2, [-90, 0, -90]), (E, [-5, 0, -6]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.6, [-40, 0, 0]), (1.2, [-45, 0, 0]), (E, [0, 0, 0]))},
+    }
+    L = 2.0  # lunge: draw back low (1.2 s), thrust for up to 0.7 s
+    echo_lunge = {
+        "right_arm": {"rotation": keys((0, [-15, 0, 8]), (1.0, [10, -20, 20]), (1.2, [-90, 0, 0]), (1.8, [-90, 0, 0]), (L, [-15, 0, 8]))},
+        "body": {"rotation": keys((0, [6, 0, 0]), (1.0, [10, 30, 0]), (1.2, [26, -10, 0]), (1.8, [24, -10, 0]), (L, [6, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [0, 0, 0]), (1.0, [20, 0, 0]), (1.2, [-40, 0, 0]), (1.8, [-40, 0, 0]), (L, [0, 0, 0]))},
+        "left_leg": {"rotation": keys((0, [0, 0, 0]), (1.0, [-20, 0, 0]), (1.2, [35, 0, 0]), (1.8, [35, 0, 0]), (L, [0, 0, 0]))},
+    }
+    g.write({
+        "idle": {"loop": True, "animation_length": I, "bones": {**idle, **worn}},
+        "walk": {"loop": True, "animation_length": W, "bones": {**walk, **worn}},
+        "dazed": {"loop": True, "animation_length": D, "bones": {**dazed, **worn}},
+        "idle_crownless": {"loop": True, "animation_length": 2.0, "bones": {**idle_b, **gone}},
+        "walk_crownless": {"loop": True, "animation_length": W, "bones": {**walk_b, **gone}},
+        "dazed_crownless": {"loop": True, "animation_length": D, "bones": {**dazed, **gone}},
+        "attack": {"loop": False, "animation_length": 0.9, "bones": attack},
+        "combo": {"loop": False, "animation_length": 2.4, "bones": combo_anim(2.3)},
+        "combo_crownless": {"loop": False, "animation_length": 2.0, "bones": combo_anim(1.9)},
+        "ash_step": {"loop": False, "animation_length": 1.5, "bones": ash_step},
+        "rise": {"loop": False, "animation_length": 2.5, "bones": rise},
+        "shatter": {"loop": False, "animation_length": 2.5, "bones": shatter},
+        "echo_toll": {"loop": False, "animation_length": E, "bones": echo_toll},
+        "echo_slam": {"loop": False, "animation_length": E, "bones": echo_slam},
+        "echo_roots": {"loop": False, "animation_length": E, "bones": echo_roots},
+        "echo_lightning": {"loop": False, "animation_length": E, "bones": echo_lightning},
+        "echo_chord": {"loop": False, "animation_length": E, "bones": echo_chord},
+        "echo_lunge": {"loop": False, "animation_length": L, "bones": echo_lunge},
+    }, bounds=(6, 6))
+    return g.img
+
+
+ACT2 = ["drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker", "hollow_king"]
 
 
 if __name__ == "__main__":
