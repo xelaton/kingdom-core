@@ -69,7 +69,7 @@ public final class ArenaTheme {
     }
 
     public static final List<String> IDS = List.of("naga", "lich", "minoshroom", "hydra", "knight_phantom", "ur_ghast", "alpha_yeti", "snow_queen",
-            "drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker");
+            "drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker", "hollow_king");
 
     /** The theme with this id, or the Naga's courtyard if unknown. Built fresh each time so blocks resolve after mods load. */
     public static ArenaTheme get(String id) {
@@ -87,6 +87,7 @@ public final class ArenaTheme {
             case "storm_wyrm" -> stormWyrm();
             case "pale_choir" -> paleChoir();
             case "oathbreaker" -> oathbreaker();
+            case "hollow_king" -> hollowKing();
             default -> naga();
         };
     }
@@ -568,6 +569,40 @@ public final class ArenaTheme {
         t.sceneryLogs = of(b(Blocks.DARK_OAK_LOG), b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.BASALT));
         t.sceneryLeaves = new BlockState[] {null, null, null};
         t.plants = of(b(Blocks.DEAD_BUSH), b(Blocks.SHORT_GRASS), b(Blocks.FERN), b(Blocks.SHORT_GRASS));
+        return t;
+    }
+
+    /** The Hollow King's Throne of Ash: grey ash and tuff, gold-trimmed deepslate, cold soul fire, burnt trees. */
+    private static ArenaTheme hollowKing() {
+        ArenaTheme t = new ArenaTheme("hollow_king", "Throne of Ash");
+        BlockState tiles = b(Blocks.DEEPSLATE_TILES), bricks = b(Blocks.POLISHED_DEEPSLATE), gold = b(Blocks.GILDED_BLACKSTONE);
+        t.top = of(b(Blocks.GRAVEL), b(Blocks.TUFF), b(Blocks.COARSE_DIRT), b(Blocks.GRAVEL), b(Blocks.SMOOTH_BASALT), b(Blocks.TUFF));
+        t.under = b(Blocks.DIRT);
+        t.base = b(Blocks.DEEPSLATE);
+        t.plaza = of(tiles, tiles, b(Blocks.CRACKED_DEEPSLATE_TILES), bricks, b(Blocks.CHISELED_DEEPSLATE));
+        t.plazaEdge = b(Blocks.POLISHED_TUFF);
+        t.path = of(tiles, b(Blocks.CRACKED_DEEPSLATE_TILES), b(Blocks.TUFF_BRICKS), b(Blocks.POLISHED_TUFF));
+        t.pillar = b(Blocks.DEEPSLATE_BRICKS);
+        t.pillarAlt = b(Blocks.DEEPSLATE_TILE_WALL);
+        t.pillarBroken = b(Blocks.COBBLED_DEEPSLATE_WALL);
+        t.pillarHead = b(Blocks.SOUL_LANTERN);
+        t.pillarBase = gold;
+        t.pillarSlabs = of(b(Blocks.DEEPSLATE_TILE_SLAB), b(Blocks.TUFF_BRICK_SLAB));
+        t.light = b(Blocks.SOUL_LANTERN);
+        t.wallLight = b(Blocks.SOUL_LANTERN);
+        t.wall = of(b(Blocks.DEEPSLATE_BRICKS), b(Blocks.CRACKED_DEEPSLATE_BRICKS), tiles, b(Blocks.TUFF_BRICKS), gold);
+        t.wallSlab = b(Blocks.DEEPSLATE_BRICK_SLAB);
+        t.wallCarpet = b(Blocks.YELLOW_CARPET);
+        t.bush = b(Blocks.DARK_OAK_LEAVES);
+        t.smallTreeLog = b(Blocks.STRIPPED_DARK_OAK_LOG);
+        t.smallTreeLeaves = null;
+        t.edge = b(Blocks.DEEPSLATE_BRICKS);
+        t.edgeTop = b(Blocks.DEEPSLATE_BRICK_WALL);
+        t.edgeHeight = 8;
+        t.scenery = Scenery.DEAD_TREES;
+        t.sceneryLogs = of(b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.STRIPPED_SPRUCE_LOG), b(Blocks.BASALT));
+        t.sceneryLeaves = new BlockState[] {null, null, null};
+        t.plants = of(b(Blocks.DEAD_BUSH), b(Blocks.DEAD_BUSH), b(Blocks.SHORT_GRASS), b(Blocks.FERN));
         return t;
     }
 }

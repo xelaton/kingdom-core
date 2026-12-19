@@ -1,0 +1,17 @@
+{
+  "name": "Slay the Hollow King",
+  "giver": "tavern",
+  "requires_quest": "ash_the_hollow_court",
+  "description": "This is the end of the road. Follow the arrow to the Throne of Ash. Stagger him in the duel, dodge each borrowed move, and hit him while he kneels. Win, and your kingdom can raise a Crown. Bring friends.",
+  "objectives": [
+    {
+      "type": "boss",
+      "target": "hollow_king",
+      "text": "Defeat the Hollow King",
+      "hint": "Follow the arrow to its gate. Bring friends."
+    }
+  ],
+  "rewards": {
+    "coins": 1200
+  }
+}

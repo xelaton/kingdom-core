@@ -1,0 +1,197 @@
+{
+  "_comment": "Draft numbers. theme = arena + gate look. gate_distance (blocks from town), gate_bearing (compass degrees, 0 = north) and gate_biome (biome tag, optional) are used by /kingdom admin gates build. halls = the rooms fought through before the boss room (Draft): kind = room shape (hall, great_hall, pit, ambush, flooded, guardian); waves = enemies (and elites: tougher, glowing, one random trick) for one player, the next wave comes when the last is nearly down; per_extra_player = extra enemies per wave for each extra player; guardian = a named tougher enemy (guardian_health = health multiplier for one player, +0.5 per extra player); coin_reward per fighter on clear; supplies = a chest of food/arrows/healing. pool = rooms a run picks from at random; pool_picks = how many it picks. Act 2 (bosses past the Snow Queen, endgame Draft doc): ready Lv 60, the FINAL boss: our own kingdom_core:hollow_king (boss/gate/HollowKing). Beating him is the kingdom Crown requirement (kingdom.json tier_bosses).",
+  "name": "Hollow King",
+  "boss": "kingdom_core:hollow_king",
+  "tier": 15,
+  "requires": "oathbreaker",
+  "arena_radius": 40,
+  "lobby_seconds": 60,
+  "loot_seconds": 45,
+  "max_players": 6,
+  "advancement": "",
+  "coin_reward": 1200,
+  "theme": "hollow_king",
+  "gate_distance": 4500,
+  "gate_bearing": 290,
+  "halls": [
+    {
+      "name": "Ash Road",
+      "kind": "hall",
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:sun_cursed": 2,
+            "kingdom_core:duskblade": 1,
+            "kingdom_core:road_bandit": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:grave_knight": 2,
+            "kingdom_core:sun_cursed": 1
+          },
+          "elites": {
+            "kingdom_core:duskblade": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 80
+    },
+    {
+      "name": "Hall of Broken Oaths",
+      "kind": "great_hall",
+      "pool": true,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:grave_knight": 2,
+            "kingdom_core:bone_caller": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:duskblade": 2,
+            "kingdom_core:vampire_noble": 1
+          },
+          "elites": {
+            "kingdom_core:grave_knight": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:carrion_ghoul": 3
+          },
+          "elites": {
+            "kingdom_core:wailing_banshee": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 80
+    },
+    {
+      "name": "Drowned Undercroft",
+      "kind": "flooded",
+      "pool": true,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:mire_grabber": 2,
+            "kingdom_core:bog_crone": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:bog_slime": 2,
+            "kingdom_core:carrion_ghoul": 2
+          },
+          "elites": {
+            "kingdom_core:mire_grabber": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 80
+    },
+    {
+      "name": "Withered Garden",
+      "kind": "ambush",
+      "pool": true,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:thornling": 3,
+            "kingdom_core:greenwood_warden": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:mossback_troll": 1,
+            "kingdom_core:thorn_boar": 2
+          },
+          "elites": {
+            "kingdom_core:greenwood_warden": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 80
+    },
+    {
+      "name": "Storm Gallery",
+      "kind": "great_hall",
+      "pool": true,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:cliff_harpy": 2,
+            "kingdom_core:blizzard_wraith": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:frost_troll": 1,
+            "kingdom_core:crystal_golem": 1
+          },
+          "elites": {
+            "kingdom_core:blizzard_wraith": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 80
+    },
+    {
+      "name": "Cinder Court",
+      "kind": "pit",
+      "guardian": "kingdom_core:sun_cursed",
+      "guardian_name": "The Ashen Herald",
+      "guardian_health": 3.0,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:sun_cursed": 3,
+            "kingdom_core:duskblade": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:hill_troll": 1,
+            "kingdom_core:grave_knight": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 100,
+      "supplies": true
+    },
+    {
+      "name": "The Empty Stair",
+      "kind": "guardian",
+      "guardian": "kingdom_core:vampire_noble",
+      "guardian_name": "Morwen, the Last Steward",
+      "guardian_health": 4.0,
+      "waves": [
+        {
+          "enemies": {
+            "kingdom_core:grave_knight": 2,
+            "kingdom_core:wailing_banshee": 1
+          }
+        },
+        {
+          "enemies": {
+            "kingdom_core:vampire_noble": 1
+          },
+          "elites": {
+            "kingdom_core:duskblade": 1
+          }
+        }
+      ],
+      "per_extra_player": 2,
+      "coin_reward": 120,
+      "supplies": true
+    }
+  ],
+  "pool_picks": 2
+}

@@ -1,10 +1,10 @@
 {
   "_note": "Clan kingdom prices (Draft). Tier 0 = Camp (needs the Naga to plant the Heart) ... 5 = Crown. Kingdom building is COINS ONLY: tier-ups, buildings, upgrades and themes cost clan coins and nothing else.",
-  "_crown_note": "all_gates = a clan member has beaten every boss gate (all 8). Swap in a final boss id once one exists.",
+  "_crown_note": "Crown = a clan member has beaten the Hollow King, the final boss (his gate opens only after all six Act 2 bosses). all_gates (every boss gate) still works as a value.",
   "_gems_note": "Draft for later: tier_materials (and a module level's materials) still take item ids, so a late tier can ask for a few mining gems, e.g. {\"kingdom_core:<gem id>\": 3}. All empty for now.",
   "theme_cost": 1000,
   "theme_unlock_tier": 1,
-  "tier_bosses": ["naga", "lich", "hydra", "ur_ghast", "snow_queen", "all_gates"],
+  "tier_bosses": ["naga", "lich", "hydra", "ur_ghast", "snow_queen", "hollow_king"],
   "tier_coins": [0, 200, 450, 900, 1500, 2500],
   "tier_materials": [{}, {}, {}, {}, {}, {}],
   "npc_slots": [1, 2, 3, 4, 5, 6],

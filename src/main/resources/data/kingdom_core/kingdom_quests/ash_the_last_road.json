@@ -1,0 +1,18 @@
+{
+  "name": "The Last Road",
+  "giver": "tavern",
+  "requires_quest": "slay_the_oathbreaker",
+  "description": "Aldric is fallen, and all six shards of the old crown are loose. They pull west, toward a throne of ash. The sun cursed walk that road now. Clear the way.",
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "kingdom_core:sun_cursed",
+      "text": "Sun cursed put down",
+      "hint": "Follow the arrow. They burn: fight them in the shade or bring healing.",
+      "count": 8
+    }
+  ],
+  "rewards": {
+    "coins": 540
+  }
+}
