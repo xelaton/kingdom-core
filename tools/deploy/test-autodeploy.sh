@@ -97,4 +97,5 @@ bash "$AD" --status > "$T/status.txt"
 check "--status works" 'grep -q "Deployed:  $C1" "$T/status.txt"'
 
 echo "--- autodeploy.log"; cat "$S/logs/autodeploy.log"
+python3 "$ROOT/tools/deploy/test_update_progress.py" || FAILS=$((FAILS + 1))
 [ "$FAILS" = 0 ] && echo "Auto-deploy: all checks passed." || { echo "::error::Auto-deploy: $FAILS check(s) failed"; exit 1; }

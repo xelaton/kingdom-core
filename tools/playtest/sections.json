@@ -40,6 +40,7 @@
     "server/xelabrain/start.sh",
     "server/xelabrain/post-modpack.sh",
     "server/xelabrain/post-update-notes.py",
+    "server/xelabrain/update-progress.py",
     "server/xelabrain/autodeploy-paused",
     "src/main/java/com/dominiontrademarketing/kingdomcore/SmokeTest.java",
     "src/main/java/com/dominiontrademarketing/kingdomcore/GameplaySelfTest.java",
