@@ -93,6 +93,7 @@ public class KingdomCore {
         com.dominiontrademarketing.kingdomcore.look.GearLooks.register(modEventBus);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             com.dominiontrademarketing.kingdomcore.anim.MageCastFx.configure(modContainer);
+            com.dominiontrademarketing.kingdomcore.anim.WarriorFx.configure(modContainer);
             KingdomClient.init(modEventBus);
         }
 

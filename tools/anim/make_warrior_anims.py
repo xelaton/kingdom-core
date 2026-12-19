@@ -133,161 +133,106 @@ ANIMS["charge"] = Anim("Coil, then a low one-handed dash with the sword thrust o
     (21, SINE, P(hips(pitch=-0.03), R(pitch=-0.3), sword(pitch=0.22), Lf(pitch=0.05, roll=-0.08), legs(0.08, -0.08))),
 ], head_follow=(0.6, 0.15))
 
-# --- Cleave: one wide, flat, two-handed sweep from the right across the whole front ---------------
-# Built from a continuous curve instead of a few poses so the swing never stalls: a quick wind-up to
-# the right, then the blade (turned to run straight out of the fists) sweeps a big flat arc around
-# the warrior with an S-shaped speed curve, fastest as it crosses the front. The hips lead the arms
-# by half a tick, the weight rolls from the right foot to the left, and the follow-through carries
-# on past the left, drifts a touch further and unwinds.
-def _smoother(u):
-    u = max(0.0, min(1.0, u))
-    return u * u * u * (u * (6 * u - 15) + 10)
+# Hip and wrist arcs lead into a crossing cut, then a low outside recovery.
+def _pose(t, trunk, arm, free, stance, blade, gaze=0, lift=0, drive=0, shoulder=0):
+    bend, turn, bank = trunk
+    split, spread = stance
+    return (t, L, P(hips(bend, turn, bank, x=-.06*turn, z=-drive, lift=lift),
+                    R(*arm, dz=-shoulder, dy=-.25*shoulder), Lf(*free),
+                    legs(split, -split, spread, -spread, ldz=-2*drive, ry=.5*spread, ly=-.5*spread),
+                    sword(*blade), head(gaze, turn*.18, -bank*.45)))
 
 
-def _lerp(a, b, f):
-    return a + (b - a) * f
+def rest(t):
+    return _pose(t,(0,0,0),(-.21,0,.06),(-.1,0,-.06),(0,0),(0,))
 
 
-def _cleave_pose(t):
-    wind = _smoother(t / 2.4)                                # wind-up to the right
-    hip = _smoother((t - 1.9) / 3.8)                         # the hips fire first...
-    arm = _smoother((t - 2.4) / 3.8)                         # ...the arms half a tick behind
-    drift = _smoother((t - 5.8) / 1.6)                       # follow-through drifts on a little
-    drop = _smoother((t - 6.8) / 4.0)                        # then the arms come down...
-    back = _smoother((t - 7.6) / 7.0)                        # ...while the body unwinds to rest
-    hy = _lerp(-0.95 * wind, 1.0, hip) + 0.1 * drift
-    hp = _lerp(-0.1 * wind, -0.24, hip)
-    hr = _lerp(0.06 * wind, -0.08, hip)
-    hx = _lerp(0.05 * wind, -0.06, hip)                      # weight: right foot -> left foot
-    th = _lerp(1.05 * wind, -1.15, arm) - 0.1 * drift        # sweep angle of the hands
-    reach = _lerp(_lerp(0.3, 1.5, wind), 1.4, arm)           # arm swing forward (pi/2 = level)
-    reach = _lerp(reach, 0.25, drop)
-    sw = _lerp(1.4 * wind, 1.4, arm) * (1 - drop)
-    hy, hp, hr, hx = (v * (1 - back) for v in (hy, hp, hr, hx))
-    th = th * (1 - back)
-    stance = wind if t < 7.6 else 1 - back
-    return P(hips(pitch=hp, yaw=hy, roll=hr, x=hx),
-             R(pitch=hp - reach, yaw=th - 0.35, roll=0.05, dz=-1.5 * stance),
-             Lf(pitch=hp - reach + 0.05, yaw=th + 0.4, roll=-0.05, dx=-1.0 * stance, dz=-1.0 * stance),
-             sword(pitch=sw), legs(0.4 * stance, -0.4 * stance, 0.14 * stance, -0.14 * stance, ldz=-1.5 * stance),
-             head(pitch=0.08 * stance), shake(0.45 * max(0.0, 1 - abs(t - 4.3) / 1.5)))
+ANIMS["cleave"] = Anim("Right shoulder leads a descending draw cut, elbow checks the return", [
+    _pose(0,(-.12,-.57,.07),(-1.44,.69,.26),(-.89,.55,-.2),(.26,.14),(.53,),.08),
+    _pose(1,(-.09,-.86,.11),(-1.93,.83,.08),(-1.22,.31,-.19),(.38,.18),(.52,.22),.09),
+    _pose(3,(-.31,.23,-.09),(-1.87,-.16,.06),(-.55,-.34,-.53),(.61,.16),(1.06,.12),-.08,drive=.2,shoulder=2),
+    _pose(5,(-.41,1.02,-.17),(-1.59,-.88,.14),(.67,-.17,-.49),(.68,.2),(1.13,-.27),-.12,drive=.23,shoulder=2.1),
+    _pose(7,(-.29,1.13,-.09),(-1.43,-.97,.18),(.74,0,-.55),(.61,.18),(1.29,-.4),-.11,drive=.18),
+    _pose(11,(-.15,.38,.04),(-.86,-.38,.19),(-.39,.08,-.3),(.39,.1),(.47,-.2),.03,drive=.05),
+    _pose(15,(-.07,-.18,.04),(-.39,.16,.26),(-.52,.17,-.15),(.19,.07),(.19,),.04),
+    rest(20)],head_follow=(.24,.46))
+
+ANIMS["war_cry"] = Anim("Strike the chest, salute overhead, punch the order forward", [
+    rest(0),
+    _pose(4,(-.36,.47,-.1),(-.84,-.32,.24),(-1.48,.77,-.16),(.44,.22),(.44,),.28,drive=.06),
+    _pose(6,(-.44,.42,-.12),(-.61,.21,.48),(-1.23,.79,-.09),(.5,.24),(.28,),.28,drive=.1),
+    _pose(11,(.18,-.3,.09),(-2.81,.32,-.44),(-1.81,-.73,-.21),(.34,.23),(.74,.24),-.52,shoulder=1.1),
+    _pose(14,(.26,-.41,.12),(-2.94,.35,-.49),(-1.63,-.84,-.39),(.32,.22),(.84,.22),-.58),
+    _pose(20,(.04,.21,-.02),(-2.55,.48,-.19),(-1.59,.17,-.21,0,0,-2),(.49,.17),(.49,.13),-.22,drive=.14),
+    _pose(24,(-.12,.23,-.08),(-1.89,.88,.17),(-1.5,.09,-.14),(.46,.14),(.2,.19),-.12,drive=.12),
+    _pose(30,(-.11,-.14,.02),(-.45,.16,.44),(-.49,.14,-.32),(.22,.1),(.14,),.07),
+    rest(37)],head_follow=(.65,.62))
+
+ANIMS["ground_slam"] = Anim("Drop the right shoulder into a wide low slam, kick back and rise", [
+    _pose(0,(.12,-.52,.13),(-2.31,.41,-.23),(-1.45,.31,-.13),(.32,.12),(.47,),-.21),
+    _pose(1,(.17,-.61,.11),(-2.73,.43,-.32),(-1.52,.38,-.1),(.51,.19),(.72,),-.14,lift=.09),
+    _pose(3,(-.77,.2,-.14),(-1.51,-.06,.21),(.16,.21,-.62),(.75,.19),(.99,),.21,drive=.21,shoulder=1.7),
+    _pose(5,(-.85,.42,-.22),(-1.22,-.16,.24),(.76,0,-.82),(.82,.2),(.88,),.32,drive=.24,shoulder=1),
+    _pose(8,(-.63,.34,-.11),(-1.52,-.21,.24),(.31,0,-.61),(.69,.22),(.84,),.17,drive=.21),
+    _pose(11,(-.68,.29,-.14),(-1.45,-.12,.26),(.22,0,-.54),(.71,.21),(.88,),.18,drive=.2),
+    _pose(17,(-.24,-.22,.08),(-1.16,.43,.38),(-.92,.26,-.19),(.41,.15),(.43,),.02,drive=.08),
+    rest(25)],head_follow=(.45,.44))
+
+ANIMS["rage"] = Anim("Draw the blade to the chest, wrench it free and take a low hunting guard", [
+    rest(0),
+    _pose(5,(-.21,-.51,.12),(-1.22,.34,.36),(-1.44,.52,-.17),(.42,.21),(.48,),.18),
+    _pose(10,(-.49,.12,-.13),(-1.52,-.58,.19),(-1.07,.33,-.23),(.58,.24),(.06,-.36),.37,drive=.11),
+    _pose(13,(-.52,.17,-.17),(-1.63,-.62,.19),(-1.08,.35,-.29),(.61,.22),(.09,-.36),.31,drive=.14),
+    _pose(17,(.18,-.45,.18),(-.93,1.07,1.06),(-.35,-.37,-1.13),(.37,.23),(.44,.42),-.39),
+    _pose(20,(.11,-.61,.22),(-.51,.84,1.21),(.28,-.21,-1.08),(.43,.22),(.35,.41),-.27),
+    _pose(26,(-.31,-.56,.13),(.64,.39,.59),(-1.51,.24,-.21),(.61,.19),(-.07,.36),.02,drive=.17),
+    _pose(31,(-.22,-.43,.1),(.48,.25,.48),(-1.28,.29,-.25),(.52,.17),(.16,.28),.01,drive=.09),
+    rest(41)],head_follow=(.38,.5))
+
+# Six cuts with alternating foot plants. Accelerate through the front and
+# draw the point in on the back of each revolution. No unspooling at rest.
+def _turn(t):
+    cycle = min(t//10, 5)
+    phase = TAU*t/10
+    yaw = phase - 6*TAU + .33*math.sin(phase) + 1.06
+    reach = (.5+.5*math.cos(phase))
+    step = math.sin(phase-.68)
+    level = [.12,-.26,.23,-.34,.34,-.12][cycle]
+    level *= .5+.5*math.cos(phase-math.pi)
+    bank = .16*math.sin(phase+.5)
+    finish = max(0,(t-50)/10)
+    return (t,L,P(hips(-.18-.16*reach-.19*finish,yaw,bank,lift=.042*step**2,plant=0),
+                  R(-1.53+level-.29*reach,.85+.34*reach,.16, dz=-1.7*reach),
+                  Lf(-1.06+.94*reach,.62-.78*reach,-.37-.54*reach),
+                  legs(.51*step,-.51*step,.15,-.15,rdy=-2*max(step,0),ldy=2*min(step,0)),
+                  head(.04+.12*finish,-.21*math.cos(phase),-.6*bank),
+                  sword(.84+.18*reach,.18*math.sin(phase),.09)))
 
 
-ANIMS["cleave"] = Anim("Wind right, then one wide flat two-handed sweep across the whole front, follow through",
-                       [(t, L, _cleave_pose(t)) for t in range(0, 17)],
-                       springs={"head": (4.5, 0.42)}, head_follow=(0.3, 0.3), shake_parts=("head",))
+ANIMS["whirlwind"] = Anim("Six passing cuts, alternating high and low with a final braking step",
+    [_turn(t) for t in range(54)] + [
+        (56,L,P(hips(-.32,-.9,.14,plant=0),R(-1.77,.75,.28),Lf(-.83,.5,-.49),
+                legs(-.47,.51,.16,-.17),sword(.85,.24),head(.04,-.41))),
+        _pose(59,(-.59,.32,-.15),(-1.69,-.54,.23),(.65,-.31,-.62),(.71,.19),(1.05,-.12),.12,drive=.23),
+        _pose(62,(-.51,.68,-.17),(-1.44,-.82,.16),(.73,-.23,-.65),(.68,.16),(1.16,-.24),.12,drive=.16),
+        _pose(67,(-.2,.22,.02),(-.71,-.24,.28),(-.37,.12,-.25),(.37,.12),(.37,),.06),
+        rest(73)], springs={},head_follow=(1,.4))
 
-# --- War Cry: draw a breath, then explode: arched back, blade to the sky, fist out, roar ------------
-ANIMS["war_cry"] = Anim("Hunch and draw breath, then arch back with the blade to the sky and roar", [
-    (0, L, P()),
-    (3, OUT, P(hips(pitch=-0.45), R(pitch=-0.5, yaw=-0.75, dz=-0.5, dy=1), Lf(pitch=-0.5, yaw=0.75, dz=-0.5, dy=1),
-               legs(0.3, -0.3, 0.12, -0.12), head(pitch=0.45))),
-    (5, SNAP, P(hips(pitch=0.4, lift=0.06), R(pitch=-1.95, yaw=0.1, roll=0.12, dy=-1.5),
-                Lf(pitch=-0.55, roll=-1.45, dy=-1), legs(0.35, -0.3, 0.3, -0.3), head(pitch=-1.0), shake(0.4))),
-    (7, OUT, P(hips(pitch=0.48, lift=0.02), R(pitch=-2.05, yaw=0.1, roll=0.12, dy=-1.8),
-               Lf(pitch=-0.6, roll=-1.55, dy=-1.2), legs(0.35, -0.3, 0.32, -0.32), head(pitch=-1.05), shake(1.0))),
-    (10, SINE, P(hips(pitch=0.36), R(pitch=-1.95, yaw=0.1, roll=0.15, dy=-1.5),
-                 Lf(pitch=-0.5, roll=-1.4, dy=-1), legs(0.35, -0.3, 0.3, -0.3), head(pitch=-0.95), shake(0.9))),
-    (20, SINE, P(hips(pitch=0.32), R(pitch=-1.9, yaw=0.1, roll=0.18, dy=-1.3),
-                 Lf(pitch=-0.45, roll=-1.3, dy=-0.8), legs(0.35, -0.3, 0.3, -0.3), head(pitch=-0.9), shake(0.7))),
-    (25, INOUT, P(hips(pitch=0.05), R(pitch=-1.0, roll=0.1), Lf(pitch=-0.1, roll=-0.35),
-                  legs(0.12, -0.1, 0.1, -0.1), head(pitch=-0.2))),
-    (29, SINE, P(R(pitch=-0.45), Lf(roll=-0.1), legs(0.02, -0.02), head())),
-], head_follow=(0.6, 0.6))
+# Earthshatter begins on the first path segment. Hold the point in the seam,
+# wrench upward on the final segment and finish with the blade over the shoulder.
+ANIMS["earthshatter"] = Anim("Pierce the seam, ride the fracture and rip the point skyward", [
+    _pose(0,(-.14,-.61,.18),(-1.44,.26,.31),(-1.48,.56,-.18),(.42,.17),(.88,),.13),
+    _pose(2,(-.67,.09,-.08),(-1.74,-.26,.07),(-1.49,.44,-.14),(.83,.14),(1.32,),.17,drive=.28,shoulder=2.1),
+    _pose(4,(-.87,.16,-.14),(-1.55,-.34,.09),(-1.48,.52,-.14),(.91,.16),(1.17,),.29,drive=.32,shoulder=1.9),
+    _pose(8,(-.61,.09,-.08),(-1.53,-.31,.07),(-1.31,.47,-.11),(.82,.14),(1.29,),.18,drive=.27),
+    _pose(10,(-.68,.04,-.12),(-1.46,-.32,.08),(-1.32,.46,-.16),(.87,.16),(1.25,),.08,drive=.25),
+    _pose(13,(.06,-.72,.21),(-2.48,.5,-.37),(.41,-.34,-.83),(.47,.2),(.96,.15),-.36,lift=.09),
+    _pose(16,(.21,-.97,.23),(-2.94,.46,-.53),(.78,-.34,-.87),(.38,.2),(.76,.13),-.52,lift=.03),
+    _pose(20,(.06,-.79,.12),(-2.71,.41,-.49),(.56,-.21,-.57),(.42,.16),(.44,.18),-.27),
+    _pose(27,(-.18,.44,-.07),(-1.53,-.67,.12),(-.67,-.25,-.41),(.41,.19),(.54,-.23),.09,drive=.11),
+    _pose(31,(-.14,.49,-.09),(-1.21,-.77,.18),(-.46,-.18,-.37),(.34,.14),(.47,-.29),.08),
+    rest(41)],springs={"head": (4.2,.58)},head_follow=(.24,.42))
 
-# --- Ground Slam: hop up with the blade behind the head, come down and bury it -------------------
-ANIMS["ground_slam"] = Anim("Hop with the blade behind the head, crash down and slam it into the ground", [
-    (0, L, P()),
-    (2, OUT3, P(hips(pitch=0.32, lift=0.14), R(pitch=-3.45, roll=-0.15, dy=-1.5), Lf(pitch=-3.35, roll=0.15, dy=-1.5),
-                legs(0.25, -0.45, rdy=-1, ldy=-2), head(pitch=-0.35))),
-    (3, SINE, P(hips(pitch=0.4, lift=0.19), R(pitch=-3.7, roll=-0.15, dy=-1.8), Lf(pitch=-3.6, roll=0.15, dy=-1.8),
-                legs(0.3, -0.5, rdy=-1.5, ldy=-2.5), head(pitch=-0.4))),
-    # crash down: accelerating, the deepest bend, blade driven into the ground in front
-    (5, IN4, P(hips(pitch=-1.0, z=-0.2), R(pitch=-0.05, roll=-0.08, dz=-1), Lf(pitch=0.0, roll=0.1, dz=-1),
-               legs(0.65, -0.85, 0.12, -0.16, ldz=-1.5), head(pitch=0.25), shake(1.0))),
-    (7, OUT, P(hips(pitch=-0.86, z=-0.17), R(pitch=-0.35, roll=-0.1), Lf(pitch=-0.3, roll=0.12),
-               legs(0.6, -0.8, 0.12, -0.16, ldz=-1.5), head(pitch=0.1), shake(0.4))),
-    (10, SINE, P(hips(pitch=-0.94, z=-0.19), R(pitch=-0.22, roll=-0.1), Lf(pitch=-0.18, roll=0.12),
-                 legs(0.62, -0.82, 0.12, -0.16, ldz=-1.5), head(pitch=0.08))),
-    (14, INOUT, P(hips(pitch=-0.3, z=-0.05), R(pitch=-0.75), Lf(pitch=-0.55),
-                  legs(0.25, -0.3, 0.05, -0.06, ldz=-0.5), head(pitch=0.0))),
-    (18, SINE, P(hips(pitch=-0.04), R(pitch=-0.4), Lf(pitch=-0.2), legs(0.04, -0.04))),
-], head_follow=(0.6, 0.45))
-
-# --- Rage: coil up shaking, then explode into a roar, fists flung down and out --------------------
-ANIMS["rage"] = Anim("Coil up shaking, then explode upright and roar, fists flung down and out", [
-    (0, L, P()),
-    (3, OUT3, P(hips(pitch=-0.6), R(pitch=-1.15, yaw=-0.75, dz=-1, dy=1), Lf(pitch=-1.15, yaw=0.75, dz=-1, dy=1),
-                legs(0.3, -0.3, 0.18, -0.18), head(pitch=0.4), shake(0.3))),
-    (6, SINE, P(hips(pitch=-0.66), R(pitch=-1.25, yaw=-0.85, dz=-1, dy=1.2), Lf(pitch=-1.25, yaw=0.85, dz=-1, dy=1.2),
-                legs(0.32, -0.32, 0.2, -0.2), head(pitch=0.45), shake(0.55))),
-    (8, SNAP, P(hips(pitch=0.42, lift=0.05), R(pitch=0.6, roll=0.95, dy=-1.5, dz=1), Lf(pitch=0.6, roll=-0.95, dy=-1.5, dz=1),
-                legs(0.3, -0.3, 0.3, -0.3), head(pitch=-1.05), shake(1.0))),
-    (10, OUT, P(hips(pitch=0.5), R(pitch=0.65, roll=1.05, dy=-1.8, dz=1), Lf(pitch=0.65, roll=-1.05, dy=-1.8, dz=1),
-                legs(0.3, -0.3, 0.32, -0.32), head(pitch=-1.1), shake(1.0))),
-    (21, SINE, P(hips(pitch=0.38), R(pitch=0.55, roll=0.9, dy=-1.4, dz=1), Lf(pitch=0.55, roll=-0.9, dy=-1.4, dz=1),
-                 legs(0.3, -0.3, 0.3, -0.3), head(pitch=-0.95), shake(0.6))),
-    (26, INOUT, P(hips(pitch=-0.18), R(pitch=0.05, roll=0.35), Lf(pitch=0.05, roll=-0.35),
-                  legs(0.1, -0.1, 0.08, -0.08), head(pitch=0.2))),
-    (30, SINE, P(R(roll=0.1), Lf(roll=-0.1), legs(0.02, -0.02))),
-], head_follow=(0.6, 0.55))
-
-# --- Whirlwind: 3 s of spinning, one full turn per hit (hits every 10 ticks, 6 hits) ---------------
-# Feet planted, the torso winds the other way; then the feet come free and the whole warrior spins,
-# stepping and leaning into the turn with the blade straight out. Body yaw counts up to exactly 0 so
-# the hand-back to vanilla never unwinds the spin; the end overshoots past the front with the feet
-# planted again, then unwinds.
-SPIN_TURNS, SPIN_TICKS = 6, 60
-_Y0 = -SPIN_TURNS * TAU
-_spin_arms = P(R(pitch=-0.15, yaw=1.45, roll=0.65, dy=-0.5), Lf(pitch=-0.35, roll=-1.3, dy=-0.5))
-
-
-def _spin(t, i):
-    step = 1 if i % 2 else -1
-    return P(hips(pitch=-0.28, yaw=_Y0 + TAU * t / 10 - TAU * 0.35, roll=0.12, lift=0.03 if i % 2 else 0.0, plant=0.0),
-             _spin_arms, legs(0.35 * step, -0.35 * step, 0.1, -0.1, rdy=-2 if step > 0 else 0, ldy=0 if step > 0 else -2),
-             head(pitch=0.1))
-
-
-_whirl = [(0, L, P(hips(yaw=_Y0))),
-          (3, OUT3, P(hips(pitch=-0.15, yaw=_Y0 - 0.95, roll=-0.05), R(pitch=-0.5, yaw=-1.0, roll=0.4),
-                      Lf(pitch=-0.4, yaw=0.5, roll=-0.4), legs(0.3, -0.3, 0.12, -0.12), head(pitch=0.05))),
-          (5, IN, _spin(5, 0))]
-for _i, _t in enumerate(range(7, SPIN_TICKS - 3, 2)):
-    _whirl.append((_t, L, _spin(_t, _i // 2 + 1)))
-_whirl.append((SPIN_TICKS, OUT, P(hips(pitch=-0.2, yaw=0.55, roll=0.04, plant=1.0), R(pitch=-0.3, yaw=-0.4, roll=0.5),
-                                  Lf(pitch=-0.2, roll=-0.9), legs(0.25, -0.25, 0.1, -0.1), head(pitch=0.05))))
-_whirl.append((SPIN_TICKS + 4, SINE, P(hips(yaw=-0.1), R(pitch=-0.35, roll=0.2), Lf(roll=-0.3), legs(0.04, -0.04))))
-_whirl.append((SPIN_TICKS + 7, SINE, P(hips(yaw=0.0), R(pitch=-0.3, roll=0.1), Lf(roll=-0.15))))
-ANIMS["whirlwind"] = Anim("Wind up, spin for 3 seconds stepping into the turn, blade out, overshoot and unwind",
-                          _whirl, springs={"head": (4.5, 0.45)}, head_follow=(1.0, 0.4))
-
-# --- Earthshatter: coil, leap far forward, plunge the blade into the ground on one knee, grind it while the
-# crack runs (1 block a tick for 12 ticks), then wrench it out
-ANIMS["earthshatter"] = Anim("Coil, leap forward, plunge the blade down on one knee, grind it, wrench it out", [
-    (0, L, P()),
-    (1, OUT, P(hips(pitch=-0.2, yaw=-0.55, roll=0.06), R(pitch=-1.2, yaw=0.7, roll=0.2), Lf(pitch=-1.1, yaw=0.55, dx=-1),
-               legs(0.35, -0.3, 0.1, -0.1), head(pitch=0.15))),
-    (2, OUT3, P(hips(pitch=0.2, yaw=-0.3, lift=0.26, z=-0.15), R(pitch=-3.35, yaw=0.2, roll=-0.1, dy=-1.5),
-                Lf(pitch=-3.25, yaw=0.1, roll=0.12, dy=-1.5), legs(0.6, -0.75, rdy=-3, ldy=-2), head(pitch=-0.35))),
-    (4, IN4, P(hips(pitch=-1.1, yaw=0.12, z=-0.42), R(pitch=0.15, roll=-0.08, dz=-1), Lf(pitch=0.2, roll=0.1, dz=-1),
-               legs(1.15, -0.95, 0.1, -0.14, rdy=-1, ldz=-2), head(pitch=0.4), shake(1.0))),
-    (6, OUT, P(hips(pitch=-0.95, yaw=0.08, z=-0.4), R(pitch=0.0, roll=-0.1), Lf(pitch=0.05, roll=0.12),
-               legs(1.1, -0.92, 0.1, -0.14, rdy=-1, ldz=-2), head(pitch=0.25), shake(0.5))),
-    # grinding the blade down while the shockwave runs: lean in hard, ease, lean in again
-    (9, SINE, P(hips(pitch=-1.14, yaw=0.02, z=-0.45), R(pitch=0.18, roll=-0.1, dy=1), Lf(pitch=0.22, roll=0.12, dy=1),
-                legs(1.18, -0.97, 0.1, -0.14, rdy=-1, ldz=-2), head(pitch=0.15), shake(0.5))),
-    (12, SINE, P(hips(pitch=-0.98, yaw=0.08, z=-0.41), R(pitch=0.02, roll=-0.1), Lf(pitch=0.06, roll=0.12),
-                 legs(1.12, -0.93, 0.1, -0.14, rdy=-1, ldz=-2), head(pitch=0.25), shake(0.3))),
-    (15, SINE, P(hips(pitch=-1.1, yaw=0.03, z=-0.44), R(pitch=0.12, roll=-0.1, dy=0.8), Lf(pitch=0.16, roll=0.12, dy=0.8),
-                 legs(1.15, -0.95, 0.1, -0.14, rdy=-1, ldz=-2), head(pitch=0.0), shake(0.35))),
-    # wrench it out: the shoulders heave up and the blade comes up high
-    (17, OUT4, P(hips(pitch=-0.15, z=-0.2), R(pitch=-1.7, roll=-0.05, dy=-1), Lf(pitch=-1.5, roll=0.08, dy=-1),
-                 legs(0.35, -0.4, 0.05, -0.06, ldz=-1), head(pitch=-0.15))),
-    (19, OUT, P(hips(pitch=0.06, z=-0.12), R(pitch=-1.9, dy=-1.2), Lf(pitch=-1.7, dy=-1.2), legs(0.25, -0.3, 0.04, -0.05),
-                head(pitch=-0.2))),
-    (24, SINE, P(hips(pitch=-0.02), R(pitch=-0.55), Lf(pitch=-0.35), legs(0.04, -0.04))),
-], head_follow=(0.5, 0.45))
 
 SKILLS = ["charge", "cleave", "war_cry", "ground_slam", "rage", "whirlwind", "earthshatter"]
 assert sorted(ANIMS) == sorted(SKILLS)
@@ -334,7 +279,11 @@ def _curves(anim):
         for part, a in channels(anim):
             dflt = 1.0 if a == "plant" else 0.0
             vs = [k[2].get(part, {}).get(a, dflt) for k in anim.keys]
-            curves[(part, a)] = (vs, _tangents(ts, vs))
+            slopes = _tangents(ts, vs)
+            # Enter a rolling cut at full angular velocity, matching the following revolutions.
+            if anim is ANIMS["whirlwind"] and (part, a) == ("hips","yaw"):
+                slopes[0] = slopes[10]
+            curves[(part, a)] = (vs, slopes)
         anim._curves = (ts, curves)
     return anim._curves
 
@@ -444,7 +393,15 @@ def unwrap(values):
 
 def to_json(skill):
     anim = ANIMS[skill]
-    return serialize('warrior_' + skill, anim, bake(anim))
+    poses = bake(anim)
+    if skill == "charge":
+        # Only ease the handoff between coil and extension. Do not feed this
+        # adjustment into the springs or change anything from tick 3 onward.
+        poses[1]["rightArm"].update(pitch=.49, yaw=.21, z=1.7)
+        poses[2]["rightArm"].update(pitch=-.87, yaw=.085, z=-.15)
+        poses[1]["rightItem"]["pitch"] = -.48
+        poses[2]["rightItem"]["pitch"] = -1.01
+    return serialize('warrior_' + skill, anim, poses)
 
 
 def serialize(skill, anim, poses):
