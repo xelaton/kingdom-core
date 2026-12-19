@@ -75,10 +75,16 @@ def job_log(job_id):
     "FAIL in" lines yet, which made the blame step treat a whole group as failed), so ask until its last lines
     are there."""
     text, err = "", ""
+    # Newer gh refuses to print output with terminal escape sequences (play test logs have colour codes) unless
+    # told it may: without this every log came back empty and whole groups were blamed (2026-12-19).
+    flag = ["--allow-escape-sequences"]
     for _ in range(18):
-        out = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job_id}/logs"], capture_output=True, text=True,
-                             errors="replace")
+        out = subprocess.run(["gh", "api", *flag, f"repos/{REPO}/actions/jobs/{job_id}/logs"], capture_output=True,
+                             text=True, errors="replace")
         text, err = (out.stdout or ""), (out.stderr or "").strip()
+        if flag and out.returncode != 0 and "unknown flag" in err:
+            flag = []  # an older gh that prints them anyway
+            continue
         if "Cleaning up orphan processes" in text or "Post job cleanup" in text:
             return text
         time.sleep(10)
