@@ -268,7 +268,7 @@ public class QuestLogScreen extends Screen implements LayoutCheck {
                     int rw = reward.isEmpty() ? 0 : font.width(reward) + 4;
                     g.drawString(font, Panels.fit(font, prefix + shortName(ClientState.str(q, "name")), listW - 14 - rw), left + 12, y, color, false);
                     if (rw > 0) g.drawString(font, reward, left + listW - 2 - font.width(reward), y,
-                            status.equals("available") || status.equals("active") ? 0xFFC8A040 : 0xFF707070, false);
+                            status.equals("available") || status.equals("active") ? 0xFFC8A040 : 0xFF9A9A9A, false);
                     rows.add(new Object[] {id, y});
                     y += ROW;
                 }

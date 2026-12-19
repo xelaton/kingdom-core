@@ -312,6 +312,7 @@ public abstract class GateBoss extends Monster implements GeoEntity {
             });
         }
         stunTicks = tag.getInt("StunTicks");
+        entityData.set(STUNNED, stunTicks > 0); // a boss saved mid-stun comes back dazed (and taking double damage)
         if (hasCustomName()) bar.setName(getDisplayName());
     }
 

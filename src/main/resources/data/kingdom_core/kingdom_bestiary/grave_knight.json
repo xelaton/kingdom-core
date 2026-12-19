@@ -1,7 +1,7 @@
 {
   "_comment": "World enemy page. Text is Draft. Drops follow the loot table.",
   "category": "enemy",
-  "name": "Grave Knight",
+  "name": "Barrow Knight",
   "entity": "kingdom_core:grave_knight",
   "icon": "kingdom_core:grave_iron",
   "order": 123,

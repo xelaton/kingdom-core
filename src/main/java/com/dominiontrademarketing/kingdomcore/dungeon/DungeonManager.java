@@ -919,7 +919,10 @@ public final class DungeonManager {
             // No items are lost in a dungeon: keep the inventory and XP for the respawn.
             List<ItemStack> items = new ArrayList<>();
             for (int i = 0; i < player.getInventory().getContainerSize(); i++) items.add(player.getInventory().getItem(i).copy());
-            KEPT_ITEMS.put(player.getUUID(), new Snapshot(items, player.experienceLevel, player.experienceProgress, player.totalExperience));
+            Snapshot snap = new Snapshot(items, player.experienceLevel, player.experienceProgress, player.totalExperience);
+            KEPT_ITEMS.put(player.getUUID(), snap);
+            // Also saved with the player, so a server restart while they're on the death screen loses nothing (audit 2026-12-19).
+            saveKept(player, snap);
             player.getInventory().clearContent();
             ActiveRun ar = runOf(player.getUUID());
             if (ar != null) {
@@ -941,9 +944,76 @@ public final class DungeonManager {
         if (event.getEntity() instanceof ServerPlayer player && KEPT_ITEMS.containsKey(player.getUUID())) event.setCanceled(true);
     }
 
+    private static final String KEPT_KEY = "kingdom_core_dungeon_kept";
+
+    /** Writes a fallen fighter's inventory and XP into their persisted data (survives a restart on the death screen). */
+    static void saveKept(ServerPlayer player, Snapshot snap) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < snap.items().size(); i++) {
+            ItemStack stack = snap.items().get(i);
+            if (stack.isEmpty()) continue;
+            CompoundTag t = new CompoundTag();
+            t.putInt("Slot", i);
+            t.put("Item", stack.save(player.registryAccess()));
+            list.add(t);
+        }
+        CompoundTag kept = new CompoundTag();
+        kept.put("Items", list);
+        kept.putInt("Level", snap.level());
+        kept.putFloat("Progress", snap.progress());
+        kept.putInt("Total", snap.total());
+        CompoundTag persisted = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        persisted.put(KEPT_KEY, kept);
+        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    /** The snapshot saved on the player that died (the old entity of a respawn), or null. */
+    @Nullable
+    static Snapshot loadKept(ServerPlayer player, net.minecraft.world.entity.player.Player original) {
+        CompoundTag persisted = original.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        if (!persisted.contains(KEPT_KEY)) return null;
+        CompoundTag kept = persisted.getCompound(KEPT_KEY);
+        List<ItemStack> items = new ArrayList<>();
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) items.add(ItemStack.EMPTY);
+        net.minecraft.nbt.ListTag list = kept.getList("Items", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int k = 0; k < list.size(); k++) {
+            CompoundTag t = list.getCompound(k);
+            int slot = t.getInt("Slot");
+            if (slot >= 0 && slot < items.size()) items.set(slot, ItemStack.parseOptional(player.registryAccess(), t.getCompound("Item")));
+        }
+        return new Snapshot(items, kept.getInt("Level"), kept.getFloat("Progress"), kept.getInt("Total"));
+    }
+
+    /** Boot check: a saved snapshot reads back slot for slot with its XP, and is cleared after. */
+    public static String keptSelfTest(ServerPlayer p) {
+        List<ItemStack> items = new ArrayList<>();
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) items.add(ItemStack.EMPTY);
+        items.set(3, new ItemStack(net.minecraft.world.item.Items.BREAD, 7));
+        items.set(10, new ItemStack(net.minecraft.world.item.Items.POTION));
+        saveKept(p, new Snapshot(items, 12, 0.5f, 345));
+        Snapshot back = loadKept(p, p);
+        clearKept(p);
+        List<String> bad = new ArrayList<>();
+        if (back == null) return "FAIL nothing saved";
+        if (!back.items().get(3).is(net.minecraft.world.item.Items.BREAD) || back.items().get(3).getCount() != 7) bad.add("bread not in slot 3");
+        if (!back.items().get(10).is(net.minecraft.world.item.Items.POTION)) bad.add("potion not in slot 10");
+        if (back.level() != 12 || back.total() != 345) bad.add("xp " + back.level() + "/" + back.total());
+        if (loadKept(p, p) != null) bad.add("not cleared");
+        return bad.isEmpty() ? "OK" : "FAIL " + bad;
+    }
+
+    static void clearKept(ServerPlayer player) {
+        CompoundTag persisted = player.getPersistentData().getCompound(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG);
+        if (!persisted.contains(KEPT_KEY)) return;
+        persisted.remove(KEPT_KEY);
+        player.getPersistentData().put(net.minecraft.world.entity.player.Player.PERSISTED_NBT_TAG, persisted);
+    }
+
     public static void onClone(PlayerEvent.Clone event) {
         if (!event.isWasDeath() || !(event.getEntity() instanceof ServerPlayer player)) return;
         Snapshot kept = KEPT_ITEMS.remove(player.getUUID());
+        if (kept == null) kept = loadKept(player, event.getOriginal());
+        clearKept(player);
         if (kept == null) return;
         for (int i = 0; i < kept.items().size() && i < player.getInventory().getContainerSize(); i++) {
             player.getInventory().setItem(i, kept.items().get(i));
