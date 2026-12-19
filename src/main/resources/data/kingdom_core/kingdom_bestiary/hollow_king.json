@@ -1,0 +1,24 @@
+{
+  "_comment": "Bestiary entry. Text is Draft. dungeon links to kingdom_dungeons; king_bounty is the King's one-time reward.",
+  "name": "Hollow King",
+  "entity": "kingdom_core:hollow_king",
+  "icon": "kingdom_core:hollow_king_trophy",
+  "order": 15,
+  "dungeon": "hollow_king",
+  "where": "The Throne of Ash, far to the west beyond every other gate. The way only opens once all six Act 2 bosses have fallen.",
+  "description": "The last king of the old realm. When his crown shattered, each shard took a piece of his power to a new master. Now the six are fallen, the shards have come home, and he waits on a throne of ash to take them back.",
+  "tips": [
+    "Phase 1 is a sword duel: his 3-hit combo ends with a glowing overhead. Dodge or block it and he staggers.",
+    "If you keep your distance he steps through the ash and appears behind you with a cleave. Keep moving.",
+    "Below two thirds the crown shards wake. He borrows one move from each fallen boss: the Bishop's tide ring, the Titan's slam, the Rootmother's roots, the Wyrm's lightning, the Choir's chord and Aldric's lunge. Each one is shown before it lands.",
+    "After every three borrowed moves he is spent and kneels for a few seconds. Hit him hard then.",
+    "Below a quarter the crown breaks. He is faster and borrows moves more often, but his combo leaves him open longer.",
+    "Every class has a job: melee punish the stagger, ranged and mages punish the kneel, everyone dodges the echoes."
+  ],
+  "drops": [
+    "One of each Act 2 boss part (tideglass, emberiron, heartwood, stormscale, echo silver, oathsteel)",
+    "Hollow King trophy (first clear)",
+    "Beating him unlocks the kingdom Crown"
+  ],
+  "king_bounty": 500
+}

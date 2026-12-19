@@ -41,7 +41,7 @@ public final class ModItems {
      * (models: tools/enemies/boss_trophy.py).
      */
     public static final List<String> TROPHIES = List.of("drowned_bishop_trophy", "forge_titan_trophy", "rootmother_trophy",
-            "storm_wyrm_trophy", "pale_choir_trophy", "oathbreaker_trophy");
+            "storm_wyrm_trophy", "pale_choir_trophy", "oathbreaker_trophy", "hollow_king_trophy");
 
     /** Secret items from the rare bosses (not craftable, not in the creative tabs). */
     public static final List<String> SECRETS = List.of("tollbreaker_maul", "gelheart_chestplate", "crimson_kiss", "moonhide_hood",
@@ -104,6 +104,7 @@ public final class ModItems {
         egg("storm_wyrm", ModGateBosses.STORM_WYRM, 0x1e2838, 0x3aa6e0);
         egg("pale_choir", ModGateBosses.PALE_CHOIR, 0x2e2c3e, 0xc8cad6);
         egg("oathbreaker", ModGateBosses.OATHBREAKER, 0x1a1a1e, 0x9a1e1e);
+        egg("hollow_king", ModGateBosses.HOLLOW_KING, 0x5a5650, 0xd4a640);
         for (String id : GATE_PARTS) DROP_ITEMS.add(ITEMS.registerSimpleItem(id));
         for (String id : TROPHIES) {
             var block = BLOCKS.register(id, () -> new com.dominiontrademarketing.kingdomcore.boss.gate.TrophyBlock(
