@@ -912,8 +912,268 @@ def make_pale_choir(name="pale_choir", seed=56):
     }, bounds=(5, 5))
     return g.img
 
+# ---- boss 14: Sir Aldric the Oathbreaker ------------------------------------------------------------------------
+BLACK_STEEL = Ramp("0c0c10", "18181e", "26262e", "383842", "50505c")    # blackened plate
+CRIMSON = Ramp("240608", "420c10", "661418", "8c2024", "b03634")        # old royal red, faded
+OATH_GLOW = Ramp("6a0e08", "b8200e", "ff4a1e", "ffa070")                # the burning visor / steed fire
+NIGHT = Ramp("08080a", "121216", "1e1e24", "2c2c34", "3c3c46")          # the nightmare steed's hide
+BONE = Ramp("4a4436", "746a54", "a09478", "c8bea0")
 
-ACT2 = ["drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir"]
+
+def make_oathbreaker(name="oathbreaker", seed=58):
+    """Sir Aldric the Oathbreaker (Act 2 boss 14): the old king's champion in blackened full plate, a burning slit in
+    his great helm under a snapped gold circlet, a faded royal-red tabard and torn cape. Greatsword in the right hand,
+    a kite shield on the left arm with the royal crest scratched out. Below half health his nightmare steed comes:
+    a black skeletal warhorse with a burning mane (the "steed" bones, hidden on foot, shown by the ride animations).
+    Refs: Dark Souls' Artorias / Gael (tattered knight, duel boss), Elden Ring's Night's Cavalry (black horse rider),
+    Bloodborne's Ludwig (champion turned); kept original."""
+    g = S.Model(name, 256, 256, seed)
+    steel = Mat(BLACK_STEEL, seed=seed, scale=1.6, lo=0.3, hi=0.7)
+    steel_l = Mat(BLACK_STEEL, mid=3, seed=seed + 1, scale=1.6, lo=0.3, hi=0.7)
+    gold = Mat(TRIM, seed=seed + 2, scale=1.2, lo=0.35, hi=0.62)
+    red = Mat(CRIMSON, seed=seed + 3, scale=2.0, streak=True)
+    cape = S.ragged_plane(Mat(CRIMSON, mid=1, seed=seed + 4, scale=2.0, streak=True, ao=False), var=5, holes=0.08, seed=seed)
+    hide = Mat(NIGHT, seed=seed + 5, scale=2.2, lo=0.3, hi=0.7)
+    hide_d = Mat(NIGHT, mid=1, seed=seed + 6, scale=2.2, lo=0.3, hi=0.7)
+    mane = S.ragged_plane(Mat(OATH_GLOW, mid=1, seed=seed + 7, scale=1.2, streak=True, ao=False), var=5, holes=0.1, seed=seed + 2)
+    blade_m = Mat(IRON, mid=3, seed=seed + 8, scale=1.0, lo=0.4, hi=0.6)
+    leather = Mat(RUST, mid=1, seed=seed + 9, scale=1.4)
+
+    def helm_paint(geo, f):
+        steel(geo, f)
+        fx, fy, w, h = f["north"]                                  # 8 x 9
+        rect(geo, f, "north", 1, 3, w - 2, 1, OATH_GLOW[2])        # burning visor slit
+        put(geo, f, "north", 2, 3, OATH_GLOW[3]); put(geo, f, "north", w - 3, 3, OATH_GLOW[3])
+        rect(geo, f, "north", 1, 4, w - 2, 1, BLACK_STEEL[0])
+        rect(geo, f, "north", w // 2 - 1, 4, 2, h - 5, BLACK_STEEL[3])   # nose ridge
+        for y in range(6, h, 2):                                   # breathing holes
+            put(geo, f, "north", 2, y, BLACK_STEEL[0]); put(geo, f, "north", w - 3, y, BLACK_STEEL[0])
+
+    def tabard_paint(geo, f):
+        red(geo, f)
+        for face in ("north", "south"):
+            fx, fy, w, h = f[face]
+            rect(geo, f, face, 0, 0, w, 1, TRIM[2])
+            rect(geo, f, face, w // 2 - 1, 2, 2, 4, TRIM[1])        # the crown crest...
+            rect(geo, f, face, w // 2 - 2, 2, 4, 1, TRIM[2])
+            for i in range(5):                                     # ...slashed through
+                put(geo, f, face, 1 + i, 1 + i, CRIMSON[0])
+            for x in range(w):                                     # frayed hem
+                for y in range(h - 1 - int(S._h(x, seed) * 3), h):
+                    put(geo, f, face, x, y, (0, 0, 0, 0))
+
+    def shield_paint(geo, f):
+        steel_l(geo, f)
+        for face in ("east", "west"):
+            fx, fy, w, h = f[face]                                 # 12 wide x 16 tall
+            rect(geo, f, face, 0, 0, w, 1, TRIM[2]); rect(geo, f, face, 0, h - 1, w, 1, TRIM[1])
+            rect(geo, f, face, 0, 0, 1, h, TRIM[1]); rect(geo, f, face, w - 1, 0, 1, h, TRIM[2])
+            rect(geo, f, face, 3, 4, 6, 6, CRIMSON[2])             # royal field
+            rect(geo, f, face, 5, 5, 2, 3, TRIM[3]); rect(geo, f, face, 4, 5, 4, 1, TRIM[3])
+            for i in range(9):                                     # gouged across
+                put(geo, f, face, 2 + i, 3 + i, BLACK_STEEL[0]); put(geo, f, face, 3 + i, 3 + i, BLACK_STEEL[1])
+            for x in (0, 1, w - 2, w - 1):                         # kite taper at the bottom
+                for y in range(h - 4, h):
+                    if (x < 2 and y - (h - 4) > x) or (x >= w - 2 and y - (h - 4) > w - 1 - x):
+                        put(geo, f, face, x, y, (0, 0, 0, 0))
+
+    def blade_paint(geo, f):
+        blade_m(geo, f)
+        for face in ("east", "west"):
+            fx, fy, w, h = f[face]                                 # 16 long x 3 tall
+            rect(geo, f, face, 0, 1, w, 1, IRON[2])                # fuller
+            put(geo, f, face, 0, 0, (0, 0, 0, 0)); put(geo, f, face, 0, h - 1, (0, 0, 0, 0))  # point
+            put(geo, f, face, 5, 2, IRON[1]); put(geo, f, face, 11, 0, IRON[1])                # nicks
+
+    def skull_paint(geo, f):
+        hide(geo, f)
+        fx, fy, w, h = f["east"]
+        for face in ("east", "west"):
+            fx, fy, w, h = f[face]                                 # 10 long x 5 tall
+            rect(geo, f, face, 1, 0, w - 2, 1, BONE[2])            # bare skull ridge
+            rect(geo, f, face, 2, 1, 2, 1, OATH_GLOW[2])           # burning eye
+            rect(geo, f, face, w - 4, h - 2, 3, 1, BONE[1])        # teeth
+        fx, fy, w, h = f["north"]
+        rect(geo, f, "north", 0, 0, w, h, BONE[2])
+
+    def ribs_paint(geo, f):
+        hide(geo, f)
+        for face in ("east", "west"):
+            fx, fy, w, h = f[face]                                 # 22 long x 10 tall
+            for x in range(6, 16, 3):
+                rect(geo, f, face, x, 2, 1, 6, BONE[1])            # ribs showing through
+                put(geo, f, face, x, 2, BONE[2])
+            rect(geo, f, face, 5, 8, 12, 1, NIGHT[0])
+
+    root = g.bone("root", (0, 0, 0))
+    body = g.bone("body", (0, 12, 0), root)
+    g.cube(body, (-5, 12, -3), (10, 12, 6), steel)                                          # breastplate
+    g.cube(body, (-5.5, 12, -3.5), (11, 2, 7), gold)                                        # sword belt
+    g.cube(body, (-4, 18, -3.6), (8, 5, 1), steel_l)                                        # chest plate ridge
+    g.plane(body, (-3.5, 3, -3.7), 7, 11, tabard_paint)                                     # tabard front
+    g.plane(body, (-3.5, 3, 3.7), 7, 11, tabard_paint)                                      # and back
+    g.plane(body, (-5, 1, 3.9), 10, 23, cape)                                               # torn cape
+    head = g.bone("head", (0, 24, 0), body)
+    g.cube(head, (-4, 24, -4), (8, 9, 8), helm_paint)                                       # great helm
+    g.cube(head, (-4.5, 31, -4.5), (9, 1, 9), gold)                                         # circlet
+    for x, z, h2 in ((-4.5, -4.5, 3), (3.5, -4.5, 1), (-0.5, -4.5, 2), (-4.5, 3.5, 2), (3.5, 3.5, 3)):
+        g.cube(head, (x, 32, z), (1, h2, 1), gold)                                          # its spikes, one snapped
+    g.cube(head, (-1, 33, -1), (2, 2, 6), red, rot=(-20, 0, 0), pivot=(0, 33, 2))           # plume stub
+    for side, sx in (("right", -1), ("left", 1)):
+        xo = lambda a, w: (a if sx > 0 else -a - w)  # noqa: E731
+        arm = g.bone(f"{side}_arm", (6 * sx, 23, 0), body)
+        g.cube(arm, (xo(4.5, 6), 20, -3.5), (6, 5, 7), steel_l)                             # pauldron
+        g.cube(arm, (xo(5, 4), 11, -2), (4, 11, 4), steel)                                  # arm
+        g.cube(arm, (xo(4.5, 5), 9, -2.5), (5, 4, 5), steel_l)                              # gauntlet
+        leg = g.bone(f"{side}_leg", (2.5 * sx, 12, 0), root)
+        g.cube(leg, (xo(0, 5), 0, -2.5), (5, 12, 5), steel)
+        g.cube(leg, (xo(0, 5), 5, -3), (5, 3, 1), steel_l)                                  # knee cop
+        g.cube(leg, (xo(0, 5), 0, -3.5), (5, 2, 6), steel_l)                                # sabaton
+    sword = g.bone("sword", (-7, 10, -1), "right_arm")
+    g.cube(sword, (-8, 9.5, -3), (2, 2, 4), leather)                                        # grip
+    g.cube(sword, (-8.5, 9, 1), (3, 3, 2), gold)                                            # pommel
+    g.cube(sword, (-10.5, 9.5, -4), (7, 2, 1), gold)                                        # crossguard
+    g.cube(sword, (-7.5, 9, -20), (1, 3, 16), blade_paint)                                  # greatsword blade
+    shield = g.bone("shield", (10, 16, 0), "left_arm")
+    g.cube(shield, (9.5, 7, -6), (1, 16, 12), shield_paint)                                 # kite shield
+
+    # The nightmare steed: its own top-level bone (not under root) so the rider can be lifted onto it.
+    steed = g.bone("steed", (0, 0, 0))
+    sb = g.bone("steed_body", (0, 17, 0), steed)
+    g.cube(sb, (-5, 12, -11), (10, 10, 22), ribs_paint)                                     # barrel
+    g.cube(sb, (-5.5, 21, -4), (11, 2, 8), red)                                             # caparison saddle cloth
+    g.plane(sb, (-6, 13, -4), 8, 8, cape, rot=(0, 90, 0), pivot=(-5.6, 13, 0))
+    g.plane(sb, (-6, 13, -4), 8, 8, cape, rot=(0, 90, 0), pivot=(5.6, 13, 0))
+    neck = g.bone("steed_neck", (0, 20, -10), sb)
+    g.cube(neck, (-3, 18, -15), (6, 12, 6), hide_d, rot=(30, 0, 0), pivot=(0, 20, -11))
+    g.plane(neck, (0, 22, -16), 8, 12, mane, rot=(30, 90, 0), pivot=(0, 20, -11))           # burning mane
+    hd = g.bone("steed_head", (0, 29, -17), neck)
+    g.cube(hd, (-2.5, 26, -27), (5, 5, 10), skull_paint)                                    # long skull
+    g.cube(hd, (-2, 31, -19), (1, 3, 1), hide_d); g.cube(hd, (1, 31, -19), (1, 3, 1), hide_d)   # ears
+    for nm, x, z in (("steed_leg_fl", -3.5, -8), ("steed_leg_fr", 3.5, -8), ("steed_leg_bl", -3.5, 8), ("steed_leg_br", 3.5, 8)):
+        lg = g.bone(nm, (x, 13, z), sb)
+        g.cube(lg, (x - 1.5, 0, z - 1.5), (3, 13, 3), hide)
+        g.cube(lg, (x - 2, 0, z - 2), (4, 2, 4), Mat(BONE, mid=1, seed=seed + 10, scale=1.0))   # hoof
+    tail = g.bone("steed_tail", (0, 20, 11), sb)
+    g.plane(tail, (0, 8, 11), 10, 13, mane, rot=(20, 90, 0), pivot=(0, 20, 11))
+
+    # ---- animations (Oathbreaker.java: idle, walk, attack, combo, bash, lunge, summon, charge, ride, ride_idle, dazed)
+    hidden = {"steed": {"scale": keys((0, [0, 0, 0]))}}
+    shown = {"scale": keys((0, [1, 1, 1]))}
+    I = 3.0
+    idle = {
+        "body": {"rotation": osc(I, (1.5, 0, 0), (4, 0, 0))},
+        "head": {"rotation": osc(I, (2, 4, 0), (0, 0, 0), 0.7)},
+        "right_arm": {"rotation": osc(I, (2, 0, 0), (-20, 0, 6))},                 # sword held low and ready
+        "left_arm": {"rotation": osc(I, (2, 0, 0), (-35, 20, 0), 0.4)},            # shield up across the body
+        **hidden,
+    }
+    W = 1.4
+    walk = {
+        "root": {"position": osc(W, (0, 0.5, 0), freq=2)},
+        "body": {"rotation": osc(W, (0, 5, 0), (6, 0, 0))},
+        "right_leg": {"rotation": osc(W, (28, 0, 0))}, "left_leg": {"rotation": osc(W, (28, 0, 0), phase=3.1416)},
+        "right_arm": {"rotation": osc(W, (8, 0, 0), (-25, 0, 6), 3.1416)},
+        "left_arm": {"rotation": osc(W, (4, 0, 0), (-35, 20, 0))},
+        **hidden,
+    }
+    attack = {
+        "right_arm": {"rotation": keys((0, [-20, 0, 6]), (0.3, [-150, 0, 10]), (0.5, [-40, 0, -10]), (0.9, [-20, 0, 6]))},
+        "body": {"rotation": keys((0, [4, 0, 0]), (0.3, [-6, 15, 0]), (0.5, [14, -10, 0]), (0.9, [4, 0, 0]))},
+    }
+    # Combo (2.4 s): cut right to left at 0.6 s, back cut at 1.2 s, raise high 1.3-2.2 s, overhead lands at 2.3 s.
+    combo = {
+        "right_arm": {"rotation": keys((0, [-20, 0, 6]), (0.4, [-80, 50, 0]), (0.6, [-80, -60, 0]), (0.95, [-90, -60, 0]),
+                                       (1.2, [-80, 50, 0]), (1.45, [-175, 0, 0]), (2.15, [-180, 0, 0]), (2.3, [-35, 0, 0]), (2.4, [-35, 0, 0]))},
+        "left_arm": {"rotation": keys((0, [-35, 20, 0]), (1.45, [-175, -10, 0]), (2.15, [-180, -10, 0]), (2.3, [-40, 0, 0]), (2.4, [-35, 20, 0]))},
+        "body": {"rotation": keys((0, [4, 0, 0]), (0.4, [0, 25, 0]), (0.6, [8, -25, 0]), (0.95, [6, -25, 0]), (1.2, [8, 25, 0]),
+                                  (1.45, [-12, 0, 0]), (2.15, [-14, 0, 0]), (2.3, [26, 0, 0]), (2.4, [24, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [0, 0, 0]), (2.15, [-10, 0, 0]), (2.3, [-30, 0, 0]), (2.4, [-28, 0, 0]))},
+        "left_leg": {"rotation": keys((0, [0, 0, 0]), (2.3, [20, 0, 0]), (2.4, [20, 0, 0]))},
+    }
+    bash = {  # shield raised for 0.5 s, then shoved forward
+        "left_arm": {"rotation": keys((0, [-35, 20, 0]), (0.4, [-80, 40, 0]), (0.5, [-85, 0, 0]), (0.6, [-90, -10, 0]), (0.9, [-35, 20, 0]))},
+        "body": {"rotation": keys((0, [4, 0, 0]), (0.4, [-4, -20, 0]), (0.55, [16, 10, 0]), (0.9, [4, 0, 0]))},
+        "root": {"position": keys((0, [0, 0, 0]), (0.5, [0, 0, 0]), (0.6, [0, 0, -2]), (0.9, [0, 0, 0]))},
+    }
+    lunge = {  # draws the blade back low (0.8 s), then a full-length thrust
+        "right_arm": {"rotation": keys((0, [-20, 0, 6]), (0.7, [10, -20, 20]), (0.8, [10, -20, 20]), (0.9, [-90, 0, 0]), (1.3, [-90, 0, 0]), (1.6, [-20, 0, 6]))},
+        "body": {"rotation": keys((0, [4, 0, 0]), (0.7, [10, 30, 0]), (0.9, [24, -10, 0]), (1.3, [22, -10, 0]), (1.6, [4, 0, 0]))},
+        "right_leg": {"rotation": keys((0, [0, 0, 0]), (0.7, [20, 0, 0]), (0.9, [-40, 0, 0]), (1.3, [-40, 0, 0]), (1.6, [0, 0, 0]))},
+        "left_leg": {"rotation": keys((0, [0, 0, 0]), (0.7, [-20, 0, 0]), (0.9, [35, 0, 0]), (1.3, [35, 0, 0]), (1.6, [0, 0, 0]))},
+    }
+    seat = {"root": {"position": keys((0, [0, 10, 0]))},
+            "right_leg": {"rotation": keys((0, [-50, 0, -38]))}, "left_leg": {"rotation": keys((0, [-50, 0, 38]))}}
+    # Summon (1.8 s): sword raised to the sky, the steed rises out of the ground under him, he ends seated.
+    summon = {
+        "right_arm": {"rotation": keys((0, [-20, 0, 6]), (0.5, [-175, 0, 0]), (1.4, [-175, 0, 0]), (1.8, [-30, 0, 6]))},
+        "head": {"rotation": keys((0, [0, 0, 0]), (0.5, [-25, 0, 0]), (1.4, [-25, 0, 0]), (1.8, [0, 0, 0]))},
+        "steed": {"scale": keys((0, [0, 0, 0]), (0.5, [0.01, 0.01, 0.01]), (1.4, [1, 1, 1]), (1.8, [1, 1, 1])),
+                  "position": keys((0, [0, -12, 0]), (0.5, [0, -12, 0]), (1.4, [0, 0, 0]), (1.8, [0, 0, 0]))},
+        "root": {"position": keys((0, [0, 0, 0]), (0.5, [0, 0, 0]), (1.4, [0, 10, 0]), (1.8, [0, 10, 0]))},
+        "right_leg": {"rotation": keys((0, [0, 0, 0]), (0.9, [0, 0, 0]), (1.4, [-50, 0, -38]))},
+        "left_leg": {"rotation": keys((0, [0, 0, 0]), (0.9, [0, 0, 0]), (1.4, [-50, 0, 38]))},
+    }
+    R = 0.7
+    gallop = {
+        "steed": shown,
+        **seat,
+        "root": {"position": osc(R, (0, 1.2, 0), (0, 11, 0), freq=1)},
+        "steed_body": {"rotation": osc(R, (5, 0, 0)), "position": osc(R, (0, 1.2, 0), (0, 1, 0))},
+        "steed_neck": {"rotation": osc(R, (8, 0, 0), (-5, 0, 0), 1.0)},
+        "steed_leg_fl": {"rotation": osc(R, (45, 0, 0))}, "steed_leg_fr": {"rotation": osc(R, (45, 0, 0), phase=0.6)},
+        "steed_leg_bl": {"rotation": osc(R, (40, 0, 0), phase=3.1416)}, "steed_leg_br": {"rotation": osc(R, (40, 0, 0), phase=3.7)},
+        "steed_tail": {"rotation": osc(R, (10, 0, 0), (25, 0, 0), 0.5)},
+        "body": {"rotation": osc(R, (3, 0, 0), (10, 0, 0))},
+        "right_arm": {"rotation": keys((0, [-60, 0, 30]))},                          # sword out to the side
+        "left_arm": {"rotation": keys((0, [-40, 20, 0]))},
+    }
+    RI = 2.4
+    ride_idle = {
+        "steed": shown,
+        **seat,
+        "steed_neck": {"rotation": osc(RI, (4, 6, 0), (-8, 0, 0))},
+        "steed_head": {"rotation": osc(RI, (6, 0, 0), (0, 0, 0), 0.8)},
+        "steed_tail": {"rotation": osc(RI, (0, 12, 0), (15, 0, 0))},
+        "steed_leg_fl": {"rotation": keys((0, [0, 0, 0]), (1.0, [0, 0, 0]), (1.2, [-30, 0, 0]), (1.4, [0, 0, 0]), (RI, [0, 0, 0]))},   # paws the ground
+        "body": {"rotation": osc(RI, (1.5, 0, 0), (2, 0, 0))},
+        "right_arm": {"rotation": osc(RI, (2, 0, 0), (-30, 0, 15))},
+        "left_arm": {"rotation": osc(RI, (2, 0, 0), (-35, 20, 0))},
+    }
+    charge = {  # rears, then leans into the charge with the blade levelled (1.2 s windup)
+        "steed_body": {"rotation": keys((0, [0, 0, 0]), (0.4, [-30, 0, 0]), (0.8, [-30, 0, 0]), (1.1, [6, 0, 0]), (1.4, [0, 0, 0]))},
+        "steed_leg_fl": {"rotation": keys((0, [0, 0, 0]), (0.4, [-70, 0, 0]), (0.8, [-50, 0, 0]), (1.1, [0, 0, 0]))},
+        "steed_leg_fr": {"rotation": keys((0, [0, 0, 0]), (0.4, [-50, 0, 0]), (0.8, [-70, 0, 0]), (1.1, [0, 0, 0]))},
+        "right_arm": {"rotation": keys((0, [-30, 0, 15]), (0.4, [-170, 0, 0]), (1.0, [-170, 0, 0]), (1.2, [-80, 0, 10]), (1.4, [-80, 0, 10]))},
+        "body": {"rotation": keys((0, [2, 0, 0]), (0.4, [-15, 0, 0]), (1.1, [22, 0, 0]), (1.4, [20, 0, 0]))},
+    }
+    D = 2.0
+    dazed = {  # down on one knee, leaning on the sword
+        "root": {"position": keys((0, [0, -4, 0]))},
+        "body": {"rotation": osc(D, (2, 0, 2), (24, 0, 0))},
+        "head": {"rotation": osc(D, (3, 0, 5), (20, 0, 0), 0.5)},
+        "right_leg": {"rotation": keys((0, [-80, 0, 0]))}, "left_leg": {"rotation": keys((0, [20, 0, 0]))},
+        "right_arm": {"rotation": osc(D, (2, 0, 0), (-60, 0, 0))},
+        "left_arm": {"rotation": osc(D, (3, 0, 0), (-10, 0, -10), 0.6)},
+        **hidden,
+    }
+    g.write({
+        "idle": {"loop": True, "animation_length": I, "bones": idle},
+        "walk": {"loop": True, "animation_length": W, "bones": walk},
+        "attack": {"loop": False, "animation_length": 0.9, "bones": attack},
+        "combo": {"loop": False, "animation_length": 2.4, "bones": combo},
+        "bash": {"loop": False, "animation_length": 0.9, "bones": bash},
+        "lunge": {"loop": False, "animation_length": 1.6, "bones": lunge},
+        "summon": {"loop": False, "animation_length": 1.8, "bones": summon},
+        "charge": {"loop": False, "animation_length": 1.4, "bones": charge},
+        "ride": {"loop": True, "animation_length": R, "bones": gallop},
+        "ride_idle": {"loop": True, "animation_length": RI, "bones": ride_idle},
+        "dazed": {"loop": True, "animation_length": D, "bones": dazed},
+    }, bounds=(6, 6))
+    return g.img
+
+
+ACT2 = ["drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker"]
 
 
 if __name__ == "__main__":

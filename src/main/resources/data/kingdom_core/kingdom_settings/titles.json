@@ -24,6 +24,7 @@
     {"id": "rootcutter", "name": "Rootcutter", "color": "dark_green", "desc": "Beat Vorath the Rootmother", "type": "boss", "target": "rootmother"},
     {"id": "stormbreaker", "name": "Stormbreaker", "color": "aqua", "desc": "Beat Sereth the Storm Wyrm", "type": "boss", "target": "storm_wyrm"},
     {"id": "songbreaker", "name": "Songbreaker", "color": "white", "desc": "Silence the Pale Choir", "type": "boss", "target": "pale_choir"},
+    {"id": "oathkeeper", "name": "Oathkeeper", "color": "dark_red", "desc": "Beat Sir Aldric the Oathbreaker", "type": "boss", "target": "oathbreaker"},
     {"id": "champion", "name": "Champion of the Realm", "color": "gold", "desc": "Beat every gate boss", "type": "all_bosses"},
     {"id": "trollbane", "name": "Trollbane", "color": "dark_green", "desc": "Slay Grimtooth", "type": "kill", "target": "kingdom_core:grimtooth"},
     {"id": "moonhunter", "name": "Moonhunter", "color": "gray", "desc": "Slay the Pale Alpha", "type": "kill", "target": "kingdom_core:pale_alpha"},

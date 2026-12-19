@@ -11,7 +11,7 @@ fought as dungeon raids like the first 8 gates.
 | 11 | Vorath, the Rootmother | Lv 52 | Blighted grove, forests SW, 3250 blocks | built |
 | 12 | Sereth, the Storm Wyrm | Lv 54 | Thunder peak, mountains NW, 3500 blocks | built |
 | 13 | The Pale Choir | Lv 56 | Hall of echoes, NE, 3750 blocks | built |
-| 14 | Sir Aldric the Oathbreaker | Lv 58 | Black citadel | planned |
+| 14 | Sir Aldric the Oathbreaker | Lv 58 | Black citadel, S, 4000 blocks | built |
 | 15 | The Hollow King (final) | Lv 60 | Throne of Ash | planned |
 
 ## How a gate boss is built
@@ -87,6 +87,19 @@ then the Choir appears there and shrieks in a cone (6.5 blocks, 0.8x + throw). C
 punish window. A pulse hurts everyone (0.25x) every 2 s until then (20 s max). Moves 0.3. Drops Echo Silver (gear
 tier 15 part) and the trophy. Hall enemies: ghouls, banshees, grave knights, bone callers, bats, crones, wisps,
 vampires; guardians Sister Lull and The Precentor.
+
+## Sir Aldric the Oathbreaker (14)
+
+A Souls-style duel. Combo: two quick cuts (0.6x each), then a big overhead with a red mark 3 blocks in front (raised
+for 1.1 s, 0.8 s when enraged). Step out of it, block it with a shield or brace with Shield Wall: if it lands on
+nobody who was in reach, he is staggered for 2 s (punish window); taking it is 1.3x. Shield bash up close (0.5 s
+raise, 0.5x + shove + slow). Lunge: every 3 s (2.25 s enraged) anyone over 8 blocks away gets a red line for 0.8 s
+(locked for the last 0.3 s), then he thrusts down it and past them (1.0x + throw); a combo can follow at once.
+Nightmare steed below 50%: warded for 1.8 s while it comes, then he rides and charges along 20-block red lanes
+(2.4 blocks wide, marked 1.2 s ahead, 0.9 s enraged; 1.2x + throw). After the third charge the steed throws him:
+dazed 4 s. On foot for 20 s, then it comes again. Walks 0.3. Drops Oathsteel (gear tier 16 part) and the trophy.
+Hall enemies: bandits, duskblades, grave knights, bone callers, werewolves, wolves, ghouls, bloodthralls, vampires,
+banshees; guardians The Black Seneschal and Sir Corvin the Faithless.
 
 ## Still to do
 

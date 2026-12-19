@@ -1,0 +1,22 @@
+{
+  "_comment": "Bestiary entry. Text is Draft. dungeon links to kingdom_dungeons; king_bounty is the King's one-time reward.",
+  "name": "Oathbreaker",
+  "entity": "kingdom_core:oathbreaker",
+  "icon": "kingdom_core:oathbreaker_trophy",
+  "order": 14,
+  "dungeon": "oathbreaker",
+  "where": "A black citadel far to the south, at the edge of the known lands. The Dungeon Scout can point the way.",
+  "description": "Sir Aldric swore to guard the old king to the end. When the crown broke he broke his oath with it, and now he holds the black citadel for no one.",
+  "tips": [
+    "Watch his sword: a 3-hit combo always ends with a big glowing overhead. Step out of it or block it and he staggers, open for a big hit.",
+    "If you stand far away he lunges across the arena with a thrust. Step aside from the red line.",
+    "Up close he shield bashes. Back off when he raises the shield.",
+    "Below half health his nightmare steed comes. Red lanes mark where he will charge; stay out of them, and he falls dazed after the third charge.",
+    "Every class can stagger him: dodging the last hit counts as much as blocking it."
+  ],
+  "drops": [
+    "Oathsteel (gear tier 16 part)",
+    "Oathbreaker trophy (first clear)"
+  ],
+  "king_bounty": 300
+}

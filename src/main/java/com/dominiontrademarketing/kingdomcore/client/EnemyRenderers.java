@@ -77,6 +77,7 @@ public final class EnemyRenderers {
         event.registerEntityRenderer(com.dominiontrademarketing.kingdomcore.registry.ModGateBosses.ROOTMOTHER.get(), c -> scaledGeo(c, "rootmother", 1.0f, 1.8f));
         event.registerEntityRenderer(com.dominiontrademarketing.kingdomcore.registry.ModGateBosses.STORM_WYRM.get(), c -> scaledGeo(c, "storm_wyrm", 1.4f, 2.0f));
         event.registerEntityRenderer(com.dominiontrademarketing.kingdomcore.registry.ModGateBosses.PALE_CHOIR.get(), c -> scaledGeo(c, "pale_choir", 1.4f, 1.2f));
+        event.registerEntityRenderer(com.dominiontrademarketing.kingdomcore.registry.ModGateBosses.OATHBREAKER.get(), c -> scaledGeo(c, "oathbreaker", 1.6f, 1.2f));
     }
 
     static <T extends net.minecraft.world.entity.Entity & software.bernie.geckolib.animatable.GeoAnimatable> ScaledGeoRenderer<T> scaledGeo(

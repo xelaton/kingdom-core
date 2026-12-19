@@ -69,7 +69,7 @@ public final class ArenaTheme {
     }
 
     public static final List<String> IDS = List.of("naga", "lich", "minoshroom", "hydra", "knight_phantom", "ur_ghast", "alpha_yeti", "snow_queen",
-            "drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir");
+            "drowned_bishop", "forge_titan", "rootmother", "storm_wyrm", "pale_choir", "oathbreaker");
 
     /** The theme with this id, or the Naga's courtyard if unknown. Built fresh each time so blocks resolve after mods load. */
     public static ArenaTheme get(String id) {
@@ -86,6 +86,7 @@ public final class ArenaTheme {
             case "rootmother" -> rootmother();
             case "storm_wyrm" -> stormWyrm();
             case "pale_choir" -> paleChoir();
+            case "oathbreaker" -> oathbreaker();
             default -> naga();
         };
     }
@@ -533,6 +534,40 @@ public final class ArenaTheme {
         t.sceneryLogs = of(b(Blocks.STRIPPED_BIRCH_LOG), b(Blocks.BIRCH_LOG), b(Blocks.CALCITE));
         t.sceneryLeaves = new BlockState[] {null, null, null};
         t.plants = of(b(Blocks.SMALL_AMETHYST_BUD), b(Blocks.SHORT_GRASS), b(Blocks.FERN), b(Blocks.SHORT_GRASS));
+        return t;
+    }
+
+    /** Sir Aldric's black citadel: blackstone and basalt, red banners, crimson nylium cracks, soul fire braziers. */
+    private static ArenaTheme oathbreaker() {
+        ArenaTheme t = new ArenaTheme("oathbreaker", "Oathbreaker's black citadel");
+        BlockState black = b(Blocks.POLISHED_BLACKSTONE_BRICKS), basalt = b(Blocks.POLISHED_BASALT), gilded = b(Blocks.GILDED_BLACKSTONE);
+        t.top = of(b(Blocks.COARSE_DIRT), b(Blocks.COARSE_DIRT), b(Blocks.PODZOL), b(Blocks.GRAVEL), b(Blocks.BLACKSTONE), b(Blocks.TUFF));
+        t.under = b(Blocks.DIRT);
+        t.base = b(Blocks.BLACKSTONE);
+        t.plaza = of(black, black, b(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), b(Blocks.POLISHED_BLACKSTONE), b(Blocks.CHISELED_POLISHED_BLACKSTONE));
+        t.plazaEdge = b(Blocks.POLISHED_BLACKSTONE);
+        t.path = of(black, b(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), b(Blocks.POLISHED_BLACKSTONE), b(Blocks.BLACKSTONE));
+        t.pillar = basalt;
+        t.pillarAlt = b(Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
+        t.pillarBroken = b(Blocks.BLACKSTONE_WALL);
+        t.pillarHead = b(Blocks.SOUL_LANTERN);
+        t.pillarBase = gilded;
+        t.pillarSlabs = of(b(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB), b(Blocks.BLACKSTONE_SLAB));
+        t.light = b(Blocks.SOUL_LANTERN);
+        t.wallLight = b(Blocks.LANTERN);
+        t.wall = of(black, b(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), b(Blocks.POLISHED_BLACKSTONE), basalt, gilded);
+        t.wallSlab = b(Blocks.POLISHED_BLACKSTONE_BRICK_SLAB);
+        t.wallCarpet = b(Blocks.RED_CARPET);
+        t.bush = b(Blocks.DARK_OAK_LEAVES);
+        t.smallTreeLog = b(Blocks.DARK_OAK_LOG);
+        t.smallTreeLeaves = null;
+        t.edge = black;
+        t.edgeTop = b(Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
+        t.edgeHeight = 7;
+        t.scenery = Scenery.DEAD_TREES;
+        t.sceneryLogs = of(b(Blocks.DARK_OAK_LOG), b(Blocks.STRIPPED_DARK_OAK_LOG), b(Blocks.BASALT));
+        t.sceneryLeaves = new BlockState[] {null, null, null};
+        t.plants = of(b(Blocks.DEAD_BUSH), b(Blocks.SHORT_GRASS), b(Blocks.FERN), b(Blocks.SHORT_GRASS));
         return t;
     }
 }

@@ -134,4 +134,25 @@ ECHO_SILVER = [
     "................",
 ]
 draw(ECHO_SILVER, {"o": "16181e", "L": "e6ecf2", "H": "bcc2ca", "M": "8e939c", "D": "62666e", "g": "8ad0e0"}, "echo_silver")
+
+# Oathsteel: a dark steel ingot with a red-gold oath rune (Sir Aldric the Oathbreaker, gear tier 16 part).
+OATHSTEEL = [
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....oooooooo...",
+    "....oLHHHHHHMo..",
+    "...oLHHHrHHHMo..",
+    "..oLHHHrgrHHMDo.",
+    "..oHHHHHrHHHMDo.",
+    "..oMMMMMMMMMMDo.",
+    "..oDDDDDDDDDDDo.",
+    "...ooooooooooo..",
+    "................",
+    "................",
+    "................",
+    "................",
+]
+draw(OATHSTEEL, {"o": "0c0c10", "L": "6a6a78", "H": "42424e", "M": "2c2c36", "D": "1c1c24", "r": "b03634", "g": "d0aa48"}, "oathsteel")
 print("wrote item icons")

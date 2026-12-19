@@ -39,7 +39,8 @@
     {"boss": "forge_titan", "map": [0.93, 0.52], "name": "Molten Foundry", "hours": 10, "loot": {"kingdom_core:emberiron": 2, "minecraft:iron_ingot": 12, "minecraft:copper_ingot": 8}},
     {"boss": "rootmother", "map": [0.24, 0.78], "name": "Blighted Grove", "hours": 11, "loot": {"kingdom_core:heartwood": 2, "minecraft:dark_oak_log": 16, "minecraft:gold_ingot": 4}},
     {"boss": "storm_wyrm", "map": [0.12, 0.2], "name": "Thunder Peak", "hours": 12, "loot": {"kingdom_core:stormscale": 2, "minecraft:copper_ingot": 12, "minecraft:diamond": 2}},
-    {"boss": "pale_choir", "map": [0.88, 0.16], "name": "Hall of Echoes", "hours": 13, "loot": {"kingdom_core:echo_silver": 2, "minecraft:amethyst_shard": 10, "minecraft:gold_ingot": 6}}
+    {"boss": "pale_choir", "map": [0.88, 0.16], "name": "Hall of Echoes", "hours": 13, "loot": {"kingdom_core:echo_silver": 2, "minecraft:amethyst_shard": 10, "minecraft:gold_ingot": 6}},
+    {"boss": "oathbreaker", "map": [0.58, 0.95], "name": "Black Citadel", "hours": 14, "loot": {"kingdom_core:oathsteel": 2, "minecraft:iron_ingot": 16, "minecraft:diamond": 2}}
   ],
   "training": {"max_level": 5, "minutes_per_level": 20, "coins_per_level": 100, "grounds_speed": 2, "health_per_level": 0.2, "power_per_level": 0.2, "empowered_level": 3}
 }

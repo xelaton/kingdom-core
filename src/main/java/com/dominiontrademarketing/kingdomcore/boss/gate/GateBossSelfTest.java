@@ -66,7 +66,8 @@ public final class GateBossSelfTest {
         String roots = rootmother(level, at, bad);
         String wyrm = stormWyrm(level, at, bad);
         String choir = paleChoir(level, at, bad);
-        return bad.isEmpty() ? "OK drowned bishop: stun x2, ward x0.3, wave front, tide servants + ward; " + titan + "; " + roots + "; " + wyrm + "; " + choir : "FAIL " + String.join("; ", bad);
+        String oath = oathbreaker(level, at, bad);
+        return bad.isEmpty() ? "OK drowned bishop: stun x2, ward x0.3, wave front, tide servants + ward; " + titan + "; " + roots + "; " + wyrm + "; " + choir + "; " + oath : "FAIL " + String.join("; ", bad);
     }
 
     /** Kharzul the Forge Titan: plates soak hits, the back plate only from behind, broken plates expose the core. */
@@ -234,6 +235,42 @@ public final class GateBossSelfTest {
             return "pale choir chord safe ring, crescendo ward until 3 voices silenced";
         } finally {
             if (choir != null) choir.discard();
+            for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Sir Aldric: a dodged or blocked overhead staggers him, lanes and lunges line up, the steed throws him after its charges. */
+    private static String oathbreaker(ServerLevel level, BlockPos at, List<String> bad) {
+        if (!Oathbreaker.staggers(true, 0) || Oathbreaker.staggers(true, 1) || Oathbreaker.staggers(false, 0)) bad.add("overhead stagger rule");
+        net.minecraft.world.phys.Vec3 o = net.minecraft.world.phys.Vec3.ZERO, t = new net.minecraft.world.phys.Vec3(10, 0, 0);
+        if (Oathbreaker.lungeEnd(o, t).x < 10 + Oathbreaker.LUNGE_OVERSHOOT - 0.01) bad.add("lunge stops short of its target");
+        net.minecraft.world.phys.Vec3 lane = Oathbreaker.laneEnd(o, new net.minecraft.world.phys.Vec3(5, 0, 0));
+        if (Math.abs(lane.x - Oathbreaker.CHARGE_LENGTH) > 0.01) bad.add("charge lane length " + lane.x);
+        if (!Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(8, 0, 0.8)) || Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(8, 0, 2))
+                || Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(-2, 0, 0))) bad.add("charge lane width");
+        for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+        Oathbreaker knight = ModGateBosses.OATHBREAKER.get().create(level);
+        try {
+            if (knight == null) {
+                bad.add("oathbreaker didn't create");
+                return "";
+            }
+            knight.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
+            level.addFreshEntity(knight);
+            float plain = hit(level, knight);
+            if (plain <= 0 || plain > 10f * knight.hitShare() + 0.01f) bad.add("oathbreaker plain hit " + plain);
+            knight.testSummon();
+            if (!knight.warded()) bad.add("summoning steed didn't ward him");
+            knight.testMount();
+            if (!knight.mounted() || knight.chargesLeft() != Oathbreaker.CHARGES) bad.add("steed didn't arrive with " + Oathbreaker.CHARGES + " charges");
+            knight.testLastCharge();
+            if (knight.mounted()) bad.add("still mounted after the last charge");
+            if (!knight.isStunned()) bad.add("thrown knight not dazed");
+            float dazed = hit(level, knight);
+            if (dazed < plain * 1.5f) bad.add("thrown knight hit " + dazed + " vs plain " + plain);
+            return "oathbreaker overhead stagger, lunge + lanes, steed ward then thrown after " + Oathbreaker.CHARGES + " charges";
+        } finally {
+            if (knight != null) knight.discard();
             for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
         }
     }

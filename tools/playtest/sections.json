@@ -159,6 +159,9 @@
       "src/main/resources/assets/kingdom_core/models/block/pale_choir_trophy.json",
       "src/main/resources/assets/kingdom_core/textures/block/pale_choir_trophy.png",
       "src/main/resources/assets/kingdom_core/blockstates/pale_choir_trophy.json",
+      "src/main/resources/assets/kingdom_core/models/block/oathbreaker_trophy.json",
+      "src/main/resources/assets/kingdom_core/textures/block/oathbreaker_trophy.png",
+      "src/main/resources/assets/kingdom_core/blockstates/oathbreaker_trophy.json",
       "src/main/java/com/dominiontrademarketing/kingdomcore/boss/gate/TrophyBlock.java",
       "tools/enemies/boss_trophy.py"
     ],
