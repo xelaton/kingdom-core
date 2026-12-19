@@ -404,15 +404,17 @@ public final class KingdomSelfTest {
                 else check(level, grown, bad);
             }
 
-            // Crown: every boss gate, not a final boss that doesn't exist yet
+            // Crown: the final boss, the Hollow King (2026-12-19; was every boss gate before he existed)
             int tierWas = clan.tier;
             clan.tier = com.dominiontrademarketing.kingdomcore.rules.KingdomTiers.MAX_TIER - 1;
             String crown = Kingdoms.tierUpProblem(server, clan);
-            if (crown == null || !crown.contains("every boss gate")) bad.add("crown without every gate: " + crown);
+            if (crown == null || !crown.contains("Hollow King")) bad.add("crown without the Hollow King: " + crown);
             java.util.Set<String> clears = data.player(king.getUUID()).bossClears;
             java.util.Set<String> clearsWas = new java.util.HashSet<>(clears);
-            clears.addAll(Definitions.dungeons().keySet());
-            if (Kingdoms.tierUpProblem(server, clan) != null) bad.add("crown blocked with every gate beaten: " + Kingdoms.tierUpProblem(server, clan));
+            clears.add("hollow_king");
+            if (Kingdoms.tierUpProblem(server, clan) != null) bad.add("crown blocked with the Hollow King beaten: " + Kingdoms.tierUpProblem(server, clan));
+            // the old "all_gates" rule still works for a server whose kingdom.json keeps it
+            if (!Kingdoms.isAllGates("all_gates")) bad.add("all_gates rule gone");
             clears.retainAll(clearsWas);
             clan.tier = tierWas;
 

@@ -66,7 +66,9 @@ public final class GateBossSelfTest {
         String roots = rootmother(level, at, bad);
         String wyrm = stormWyrm(level, at, bad);
         String choir = paleChoir(level, at, bad);
-        return bad.isEmpty() ? "OK drowned bishop: stun x2, ward x0.3, wave front, tide servants + ward; " + titan + "; " + roots + "; " + wyrm + "; " + choir : "FAIL " + String.join("; ", bad);
+        String oath = oathbreaker(level, at, bad);
+        String king = hollowKing(level, at, bad);
+        return bad.isEmpty() ? "OK drowned bishop: stun x2, ward x0.3, wave front, tide servants + ward; " + titan + "; " + roots + "; " + wyrm + "; " + choir + "; " + oath + "; " + king : "FAIL " + String.join("; ", bad);
     }
 
     /** Kharzul the Forge Titan: plates soak hits, the back plate only from behind, broken plates expose the core. */
@@ -234,6 +236,81 @@ public final class GateBossSelfTest {
             return "pale choir chord safe ring, crescendo ward until 3 voices silenced";
         } finally {
             if (choir != null) choir.discard();
+            for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    /** Sir Aldric: a dodged or blocked overhead staggers him, lanes and lunges line up, the steed throws him after its charges. */
+    private static String oathbreaker(ServerLevel level, BlockPos at, List<String> bad) {
+        if (!Oathbreaker.staggers(true, 0) || Oathbreaker.staggers(true, 1) || Oathbreaker.staggers(false, 0)) bad.add("overhead stagger rule");
+        net.minecraft.world.phys.Vec3 o = net.minecraft.world.phys.Vec3.ZERO, t = new net.minecraft.world.phys.Vec3(10, 0, 0);
+        if (Oathbreaker.lungeEnd(o, t).x < 10 + Oathbreaker.LUNGE_OVERSHOOT - 0.01) bad.add("lunge stops short of its target");
+        net.minecraft.world.phys.Vec3 lane = Oathbreaker.laneEnd(o, new net.minecraft.world.phys.Vec3(5, 0, 0));
+        if (Math.abs(lane.x - Oathbreaker.CHARGE_LENGTH) > 0.01) bad.add("charge lane length " + lane.x);
+        if (!Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(8, 0, 0.8)) || Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(8, 0, 2))
+                || Oathbreaker.inLane(o, lane, new net.minecraft.world.phys.Vec3(-2, 0, 0))) bad.add("charge lane width");
+        for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+        Oathbreaker knight = ModGateBosses.OATHBREAKER.get().create(level);
+        try {
+            if (knight == null) {
+                bad.add("oathbreaker didn't create");
+                return "";
+            }
+            knight.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
+            level.addFreshEntity(knight);
+            float plain = hit(level, knight);
+            if (plain <= 0 || plain > 10f * knight.hitShare() + 0.01f) bad.add("oathbreaker plain hit " + plain);
+            knight.testSummon();
+            if (!knight.warded()) bad.add("summoning steed didn't ward him");
+            knight.testMount();
+            if (!knight.mounted() || knight.chargesLeft() != Oathbreaker.CHARGES) bad.add("steed didn't arrive with " + Oathbreaker.CHARGES + " charges");
+            knight.testLastCharge();
+            if (knight.mounted()) bad.add("still mounted after the last charge");
+            if (!knight.isStunned()) bad.add("thrown knight not dazed");
+            float dazed = hit(level, knight);
+            if (dazed < plain * 1.5f) bad.add("thrown knight hit " + dazed + " vs plain " + plain);
+            return "oathbreaker overhead stagger, lunge + lanes, steed ward then thrown after " + Oathbreaker.CHARGES + " charges";
+        } finally {
+            if (knight != null) knight.discard();
+            for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    private static String hollowKing(ServerLevel level, BlockPos at, List<String> bad) {
+        if (HollowKing.phaseAt(1f) != 1 || HollowKing.phaseAt(0.6f) != 2 || HollowKing.phaseAt(0.2f) != 3) bad.add("hollow king phases");
+        if (HollowKing.staggerFor(3) <= HollowKing.staggerFor(1)) bad.add("crownless stagger not longer");
+        net.minecraft.world.phys.Vec3 o = net.minecraft.world.phys.Vec3.ZERO, t = new net.minecraft.world.phys.Vec3(10, 0, 0);
+        if (Math.abs(HollowKing.stepSpot(o, t).x - (10 + HollowKing.STEP_BEHIND)) > 0.01) bad.add("ash step not behind the target");
+        java.util.Random r = new java.util.Random(7);
+        int last = -1;
+        for (int i = 0; i < 20; i++) {
+            List<Integer> round = HollowKing.echoRound(r, last);
+            if (new java.util.HashSet<>(round).size() != HollowKing.ECHOES.size()) bad.add("echo round misses a move: " + round);
+            if (round.get(0) == last) bad.add("echo repeats across rounds");
+            last = round.get(round.size() - 1);
+        }
+        for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+        HollowKing boss = ModGateBosses.HOLLOW_KING.get().create(level);
+        try {
+            if (boss == null) {
+                bad.add("hollow king didn't create");
+                return "";
+            }
+            boss.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0f, 0f);
+            level.addFreshEntity(boss);
+            float plain = hit(level, boss);
+            if (plain <= 0 || plain > 10f * boss.hitShare() + 0.01f) bad.add("hollow king plain hit " + plain);
+            boss.testRise();
+            if (!boss.shardsAwake() || !boss.warded()) bad.add("shards didn't wake warded");
+            int ran = boss.testEchoesUntilRest();
+            if (ran != HollowKing.ECHOES_PER_REST || !boss.isStunned()) bad.add("not spent after " + ran + " echoes");
+            float spent = hit(level, boss);
+            if (spent < plain * 1.5f) bad.add("spent king hit " + spent + " vs plain " + plain);
+            boss.testShatter();
+            if (!boss.crownless()) bad.add("crown didn't shatter");
+            return "hollow king 3 phases, ash step, " + HollowKing.ECHOES.size() + " echoes then spent, crown shatters";
+        } finally {
+            if (boss != null) boss.discard();
             for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) level.setBlock(at.offset(x, -1, z), Blocks.AIR.defaultBlockState(), 2);
         }
     }

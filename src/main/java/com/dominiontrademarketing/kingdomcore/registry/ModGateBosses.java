@@ -6,7 +6,9 @@ import java.util.function.Supplier;
 import com.dominiontrademarketing.kingdomcore.KingdomCore;
 import com.dominiontrademarketing.kingdomcore.boss.gate.DrownedBishop;
 import com.dominiontrademarketing.kingdomcore.boss.gate.ForgeTitan;
+import com.dominiontrademarketing.kingdomcore.boss.gate.HollowKing;
 import com.dominiontrademarketing.kingdomcore.boss.gate.Rootmother;
+import com.dominiontrademarketing.kingdomcore.boss.gate.Oathbreaker;
 import com.dominiontrademarketing.kingdomcore.boss.gate.PaleChoir;
 import com.dominiontrademarketing.kingdomcore.boss.gate.StormWyrm;
 
@@ -38,10 +40,16 @@ public final class ModGateBosses {
     public static final DeferredHolder<EntityType<?>, EntityType<PaleChoir>> PALE_CHOIR =
             TYPES.register("pale_choir", () -> EntityType.Builder.of(PaleChoir::new, MobCategory.MONSTER)
                     .sized(1.4f, 3.6f).eyeHeight(3.0f).clientTrackingRange(10).build("pale_choir"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Oathbreaker>> OATHBREAKER =
+            TYPES.register("oathbreaker", () -> EntityType.Builder.of(Oathbreaker::new, MobCategory.MONSTER)
+                    .sized(1.2f, 3.2f).eyeHeight(2.8f).clientTrackingRange(10).build("oathbreaker"));
+    public static final DeferredHolder<EntityType<?>, EntityType<HollowKing>> HOLLOW_KING =
+            TYPES.register("hollow_king", () -> EntityType.Builder.of(HollowKing::new, MobCategory.MONSTER)
+                    .sized(1.2f, 3.4f).eyeHeight(3.0f).fireImmune().clientTrackingRange(10).build("hollow_king"));
 
     /** Every gate boss, for spawn eggs and the boot check. */
     public static List<Supplier<? extends EntityType<? extends Mob>>> all() {
-        return List.of(DROWNED_BISHOP, FORGE_TITAN, ROOTMOTHER, STORM_WYRM, PALE_CHOIR);
+        return List.of(DROWNED_BISHOP, FORGE_TITAN, ROOTMOTHER, STORM_WYRM, PALE_CHOIR, OATHBREAKER, HOLLOW_KING);
     }
 
     private ModGateBosses() {}
@@ -57,5 +65,7 @@ public final class ModGateBosses {
         event.put(ROOTMOTHER.get(), Rootmother.createAttributes().build());
         event.put(STORM_WYRM.get(), StormWyrm.createAttributes().build());
         event.put(PALE_CHOIR.get(), PaleChoir.createAttributes().build());
+        event.put(OATHBREAKER.get(), Oathbreaker.createAttributes().build());
+        event.put(HOLLOW_KING.get(), HollowKing.createAttributes().build());
     }
 }

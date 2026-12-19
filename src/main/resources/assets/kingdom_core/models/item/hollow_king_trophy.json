@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "kingdom_core:block/hollow_king_trophy"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "kingdom_core:item/hollow_king_trophy_icon"
+    }
+  }
+}

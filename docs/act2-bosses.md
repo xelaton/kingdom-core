@@ -11,8 +11,8 @@ fought as dungeon raids like the first 8 gates.
 | 11 | Vorath, the Rootmother | Lv 52 | Blighted grove, forests SW, 3250 blocks | built |
 | 12 | Sereth, the Storm Wyrm | Lv 54 | Thunder peak, mountains NW, 3500 blocks | built |
 | 13 | The Pale Choir | Lv 56 | Hall of echoes, NE, 3750 blocks | built |
-| 14 | Sir Aldric the Oathbreaker | Lv 58 | Black citadel | planned |
-| 15 | The Hollow King (final) | Lv 60 | Throne of Ash | planned |
+| 14 | Sir Aldric the Oathbreaker | Lv 58 | Black citadel, S, 4000 blocks | built |
+| 15 | The Hollow King (final) | Lv 60 | Throne of Ash, W, 4500 blocks | built |
 
 ## How a gate boss is built
 
@@ -88,9 +88,36 @@ punish window. A pulse hurts everyone (0.25x) every 2 s until then (20 s max). M
 tier 15 part) and the trophy. Hall enemies: ghouls, banshees, barrow knights, bone callers, bats, crones, wisps,
 vampires; guardians Sister Lull and The Precentor.
 
+## Sir Aldric the Oathbreaker (14)
+
+A Souls-style duel. Combo: two quick cuts (0.6x each), then a big overhead with a red mark 3 blocks in front (raised
+for 1.1 s, 0.8 s when enraged). Step out of it, block it with a shield or brace with Shield Wall: if it lands on
+nobody who was in reach, he is staggered for 2 s (punish window); taking it is 1.3x. Shield bash up close (0.5 s
+raise, 0.5x + shove + slow). Lunge: every 3 s (2.25 s enraged) anyone over 8 blocks away gets a red line for 0.8 s
+(locked for the last 0.3 s), then he thrusts down it and past them (1.0x + throw); a combo can follow at once.
+Nightmare steed below 50%: warded for 1.8 s while it comes, then he rides and charges along 20-block red lanes
+(2.4 blocks wide, marked 1.2 s ahead, 0.9 s enraged; 1.2x + throw). After the third charge the steed throws him:
+dazed 4 s. On foot for 20 s, then it comes again. Walks 0.3. Drops Oathsteel (gear tier 16 part) and the trophy.
+Hall enemies: bandits, duskblades, grave knights, bone callers, werewolves, wolves, ghouls, bloodthralls, vampires,
+banshees; guardians The Black Seneschal and Sir Corvin the Faithless.
+
+## The Hollow King (15, final)
+
+Three phases. Phase 1 (100-66%), a duel: the same combo rules as Sir Aldric (two cuts, then an overhead on a red mark;
+nobody hit = staggered 2 s), and an ash step: anyone over 9 blocks away gets an ash mark behind them for 0.9 s, then
+he appears 2.2 blocks past them and cleaves (0.8x). Phase 2 (66-25%): warded 2.5 s while the six shards wake, then
+every 5 s one echo of an Act 2 boss, telegraphed 1.2 s in that shard's colour, all six once per round in a random
+order (never the same twice in a row): the Bishop's bell wave (jump it, 0.9x), the Titan's slam (ring 6.5, 1.1x), the
+Rootmother's roots and the Wyrm's lightning (marks under each player, r 2.4, step off), the Choir's chord (stand in
+the pale band) and Aldric's lunge (step out of the line). After every 3 echoes he kneels, spent, for 3 s (2x damage).
+Phase 3 (below 25%): warded 2.5 s while the crown shatters, then echoes every 3.5 s with no rest, a quicker combo
+(overhead at 1.9 s) but a 3 s stagger when it misses. Walks 0.3. Drops one of each Act 2 part (1-2) and the trophy;
+beating him is the kingdom Crown requirement (`kingdom.json` `tier_bosses`, was `all_gates`). Hall enemies come from
+every Act 2 region; guardians The Ashen Herald and Morwen, the Last Steward.
+
 ## Still to do
 
 - Ready levels for tiers 9+ (48, 50, ... 60) in `BossPower.readyLevel` (PR 179) and `BossPath.readyLevel` (PR 140):
   both use 5 x tier + 5 today. Draft rule: tier <= 8: 5t + 5, tier >= 9: 30 + 2t.
 - XP curve for Lv 45-60 (~10-12 h from the Snow Queen to the final boss).
-- Gear tiers 11-16 (with the gear agent, issue #30), the Hollow King, Ascended mode.
+- Gear tiers 11-16 (with the gear agent, issue #30), Ascended mode, the Hollow King reward (legendary weapon, crown cosmetic).

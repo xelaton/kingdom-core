@@ -1,0 +1,17 @@
+{
+  "name": "Slay the Oathbreaker",
+  "giver": "tavern",
+  "requires_quest": "oath_the_kings_hounds",
+  "description": "You're ready. Follow the arrow to the black citadel. Dodge or block the last hit of his combo to stagger him, step aside from his lunge, and keep out of the red lanes when his steed comes. Bring friends.",
+  "objectives": [
+    {
+      "type": "boss",
+      "target": "oathbreaker",
+      "text": "Defeat Sir Aldric the Oathbreaker",
+      "hint": "Follow the arrow to its gate. Bring friends."
+    }
+  ],
+  "rewards": {
+    "coins": 900
+  }
+}

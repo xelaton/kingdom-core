@@ -1,0 +1,18 @@
+{
+  "name": "The King's Hounds",
+  "giver": "tavern",
+  "requires_quest": "oath_the_black_citadel",
+  "description": "Sir Aldric kept the old king's hounds, and they kept the curse. Werewolves hunt the land around the citadel. Thin the pack before you knock on his door.",
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "kingdom_core:werewolf",
+      "text": "Werewolves slain",
+      "hint": "Follow the arrow. They hunt at night.",
+      "count": 6
+    }
+  ],
+  "rewards": {
+    "coins": 500
+  }
+}

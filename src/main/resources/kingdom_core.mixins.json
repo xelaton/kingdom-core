@@ -10,6 +10,7 @@
     "client.GuiGraphicsTextAuditMixin",
     "client.GuiTitleAccessor",
     "client.HandSwayMixin",
+    "client.WarriorBladeMixin",
     "client.LightTextureMixin",
     "client.MinecraftGlowMixin",
     "client.PlayerTabOverlayMixin",

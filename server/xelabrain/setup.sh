@@ -191,6 +191,13 @@ elif command -v crontab >/dev/null 2>&1; then
   { crontab -l 2>/dev/null | grep -v '# kingdom-core-autodeploy' || true; echo "$CRON_LINE"; } | crontab -
   log "Auto-deploy: checks for updates every 2 minutes (log: $SERVER_DIR/logs/autodeploy.log)."
 fi
+# 6c. Progress bar for the next update in Discord #updates (update-progress.py), every minute.
+#     Off: touch $SERVER_DIR/update-progress.off
+if [ -z "${CI:-}" ] && command -v crontab >/dev/null 2>&1; then
+  CRON_LINE="* * * * * SERVER_DIR=$SERVER_DIR python3 $HERE/update-progress.py >> $SERVER_DIR/logs/update-progress.log 2>&1 # kingdom-core-update-progress"
+  { crontab -l 2>/dev/null | grep -v '# kingdom-core-update-progress' || true; echo "$CRON_LINE"; } | crontab -
+  log "Update progress bar: posts to Discord #updates while an update is on its way (cron, every minute)."
+fi
 command -v zstd >/dev/null 2>&1 || log "TIP: sudo apt install -y zstd makes backups faster and smaller."
 
 # 7. Discord link: the mod writes config/kingdom_core-discord.json on first start.

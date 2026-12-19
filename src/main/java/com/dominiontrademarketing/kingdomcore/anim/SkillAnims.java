@@ -43,6 +43,7 @@ public final class SkillAnims {
         ArcherSignal.register(modBus);
         modBus.addListener(SkillAnims::registerPayload);
         modBus.addListener(MageEffect::register);
+        modBus.addListener(WarriorEffect::register);
         if (FMLEnvironment.dist.isClient()) SkillAnimClient.init(modBus);
     }
 
@@ -94,6 +95,7 @@ public final class SkillAnims {
      */
     public static String selfTest() {
         List<String> bad = new ArrayList<>();
+        if (!WarriorEffect.roundTrips()) bad.add("Warrior effect packet round trip");
         Set<String> checked = new TreeSet<>();
         for (String key : SkillRegistry.activeKeys()) {
             int colon = key.indexOf(':');

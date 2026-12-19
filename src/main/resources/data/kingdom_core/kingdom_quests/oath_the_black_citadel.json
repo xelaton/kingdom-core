@@ -1,0 +1,18 @@
+{
+  "name": "The Black Citadel",
+  "giver": "tavern",
+  "requires_quest": "slay_the_pale_choir",
+  "description": "With the Choir silent, the road south is open, and a black citadel stands at the end of it. Riders in old royal colours raid the roads from it. Cut down the knights that guard the way.",
+  "objectives": [
+    {
+      "type": "kill",
+      "target": "kingdom_core:grave_knight",
+      "text": "Grave knights cut down",
+      "hint": "Follow the arrow. They hit hard: block or step back from the big swing.",
+      "count": 8
+    }
+  ],
+  "rewards": {
+    "coins": 460
+  }
+}
