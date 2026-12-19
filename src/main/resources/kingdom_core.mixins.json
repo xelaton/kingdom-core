@@ -12,7 +12,8 @@
     "client.HandSwayMixin",
     "client.LightTextureMixin",
     "client.MinecraftGlowMixin",
-    "client.PlayerTabOverlayMixin"
+    "client.PlayerTabOverlayMixin",
+    "client.RecipeToastMixin"
   ],
   "injectors": {
     "defaultRequire": 1

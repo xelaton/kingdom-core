@@ -159,7 +159,7 @@
       "name": "Hall of Oaths",
       "kind": "guardian",
       "guardian": "kingdom_core:grave_knight",
-      "guardian_name": "Oathbreaker",
+      "guardian_name": "Oathsworn",
       "guardian_health": 3.5,
       "waves": [
         {

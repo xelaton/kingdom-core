@@ -113,6 +113,7 @@ public final class GameplaySelfTest {
         out.add(part("combat: dodge, counter, stagger, heavy attacks, combos, damage numbers",
                 () -> com.dominiontrademarketing.kingdomcore.combat.CombatSelfTest.run(level, hero, center)));
         out.add(part("death keeps weapons and equipment only", () -> com.dominiontrademarketing.kingdomcore.rules.KeepGear.selfTest(friend)));
+        out.add(part("dungeon death snapshot survives a restart", () -> com.dominiontrademarketing.kingdomcore.dungeon.DungeonManager.keptSelfTest(friend)));
         out.add(part("death grave: items and XP kept safe, compass, only the owner opens it", () -> com.dominiontrademarketing.kingdomcore.qol.Graves.selfTest(friend, hero)));
         out.add(part("loot pouch: pick-up, put in, take out, quests count it", () -> com.dominiontrademarketing.kingdomcore.qol.Pouch.selfTest(hero)));
         out.add(part("potions stack, empty bottles go to the pouch", () -> com.dominiontrademarketing.kingdomcore.qol.PotionStacks.selfTest(hero)));

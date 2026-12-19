@@ -36,7 +36,7 @@ Bell toll: 1.5 s wind-up (bubble ring), then a wave rolls out to 18 blocks: jump
 3.5 s (double damage). Anchor hook: anyone over 10 blocks away gets a chain line for 0.9 s (every 3.5 s), then is hauled to his feet, slowed for 3 s and met by a bell toll, unless
 they closed to 7 blocks. Tide at 66% and 33%: drowned servants (3 + 1 per extra player) and a ward until they fall
 (max 20 s). Enraged below 25%: faster tolls and wave. Drops Tideglass (gear tier 11 part, 3-5) and the trophy.
-Hall enemies: ghouls, mire grabbers, grave knights, bone callers, crones, wisps; guardians The Bellringer and the
+Hall enemies: ghouls, mire grabbers, barrow knights, bone callers, crones, wisps; guardians The Bellringer and the
 Drowned Templar.
 
 ## Kharzul the Forge Titan (10)
@@ -85,7 +85,7 @@ hit (1.0x + slow); stand in the pale one. Echo: a ghost ring under each fighter,
 then the Choir appears there and shrieks in a cone (6.5 blocks, 0.8x + throw). Crescendo at 66% and 33%: warded
 (0.3x) while three voice circles (8 blocks out) glow; standing in one for 2 s silences it; all three silenced = 4 s
 punish window. A pulse hurts everyone (0.25x) every 2 s until then (20 s max). Moves 0.3. Drops Echo Silver (gear
-tier 15 part) and the trophy. Hall enemies: ghouls, banshees, grave knights, bone callers, bats, crones, wisps,
+tier 15 part) and the trophy. Hall enemies: ghouls, banshees, barrow knights, bone callers, bats, crones, wisps,
 vampires; guardians Sister Lull and The Precentor.
 
 ## Still to do

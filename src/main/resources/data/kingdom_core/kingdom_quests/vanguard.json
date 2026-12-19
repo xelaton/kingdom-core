@@ -2,13 +2,13 @@
   "name": "The Last Shield",
   "giver": "tavern",
   "requires_boss": "hydra",
-  "description": "A shield-bearer survived the Hydra's fen and swore to guard whoever ended it. First, she wants the grave knights haunting her fallen company laid to rest, and a vial of the Hydra's fiery blood as proof.",
+  "description": "A shield-bearer survived the Hydra's fen and swore to guard whoever ended it. First, she wants the barrow knights haunting her fallen company laid to rest, and a vial of the Hydra's fiery blood as proof.",
   "objectives": [
     {
       "type": "kill",
       "target": "kingdom_core:grave_knight",
       "count": 6,
-      "text": "Grave Knights laid to rest",
+      "text": "Barrow Knights laid to rest",
       "hint": "At night, 1000+ blocks from town."
     },
     {
@@ -17,7 +17,7 @@
       "count": 1,
       "text": "Fiery Blood",
       "from": "kingdom_core:grave_knight",
-      "hint": "The grave knights carry it: one drops it while you need it."
+      "hint": "The barrow knights carry it: one drops it while you need it."
     }
   ],
   "rewards": {

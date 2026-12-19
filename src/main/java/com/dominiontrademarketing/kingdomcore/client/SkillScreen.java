@@ -424,7 +424,7 @@ public class SkillScreen extends Screen implements LayoutCheck {
             int y = treeY + (tier - 1) * TIER_ROW;
             // the tier number sits in the margin, level with its row of icons
             String label = ROMAN[tier - 1];
-            g.drawString(font, label, left + 8 + (GUTTER - 4 - font.width(label)) / 2, y + 6, own && !open ? 0xFF606068 : 0xFFE0B040, false);
+            g.drawString(font, label, left + 8 + (GUTTER - 4 - font.width(label)) / 2, y + 6, own && !open ? 0xFF8C8C96 : 0xFFE0B040, false);
             if (own && !open) g.fill(left + 9, y + 16, left + 8 + GUTTER - 5, y + 17, 0xFF606068);
         }
         String hovered = null;
@@ -452,7 +452,7 @@ public class SkillScreen extends Screen implements LayoutCheck {
             }
             int keyIndex = -1;
             for (int k = 0; k < slots.size(); k++) if (own && id.equals(slots.get(k).getAsString())) keyIndex = k;
-            int nameColor = owned ? 0xFFFFFFFF : open ? 0xFFB0B0B0 : 0xFF6A6A6A;
+            int nameColor = owned ? 0xFFFFFFFF : open ? 0xFFC8C8C8 : 0xFF9A9A9A; // locked names still readable (4.5:1+)
             g.drawString(font, Panels.fit(font, ClientState.str(s, "name"), nameW()), x + TILE + 4, y + 1, nameColor, false);
             String sub;
             int subColor;
@@ -461,7 +461,7 @@ public class SkillScreen extends Screen implements LayoutCheck {
                 subColor = keyIndex >= 0 ? 0xFFFFD84A : 0xFF4CC24C;
             } else {
                 sub = (cost == 0 ? "Free" : cost + "c") + (ClientState.bool(s, "active") ? "" : " · passive");
-                subColor = buyable ? 0xFFFFD84A : 0xFF7A7A7A;
+                subColor = buyable ? 0xFFFFD84A : 0xFF959595;
             }
             g.drawString(font, Panels.fit(font, sub, nameW()), x + TILE + 4, y + 11, subColor, false);
             if (inside(mouseX, mouseY, x - 1, y - 1, cellW - 4, TILE + 2)) hovered = id;
