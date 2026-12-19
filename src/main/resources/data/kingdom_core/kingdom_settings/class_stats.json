@@ -49,7 +49,7 @@
       "health": -2, "defense": -0.05, "ranged": -0.15
     },
     "witch": {
-      "summary": "Brews and hexes from range; shrugs off magic. Frail and slow.",
+      "summary": "Hexes from range, shrugs off magic. Frail and slow.",
       "cooldown": 0.10, "magic_resist": 0.15,
       "health": -4, "melee": -0.30, "speed": -0.03
     },
