@@ -36,11 +36,20 @@ public final class WildBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WildCacheBlockEntity>> WILD_CACHE_ENTITY =
             BLOCK_ENTITIES.register("wild_cache", () -> BlockEntityType.Builder.of(WildCacheBlockEntity::new, WILD_CACHE.get()).build(null));
 
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES =
+            DeferredRegister.create(Registries.STRUCTURE_TYPE, KingdomCore.MODID);
+
+    /** Wild sites' jigsaw that only starts on fairly level ground ({@link LevelJigsaw}). */
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>,
+            net.minecraft.world.level.levelgen.structure.StructureType<LevelJigsaw>> LEVEL_JIGSAW =
+            STRUCTURE_TYPES.register("level_jigsaw", () -> () -> LevelJigsaw.CODEC);
+
     private WildBlocks() {}
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
+        STRUCTURE_TYPES.register(modBus);
     }
 }

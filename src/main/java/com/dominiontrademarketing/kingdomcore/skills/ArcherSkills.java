@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /** Archer: ranged. Skill arrows need no ammo and can't be picked up. Numbers are Draft. */
-final class ArcherSkills {
+public final class ArcherSkills {
     static final String EXPLOSIVE = "kingdom_core_explosive";
     /** Tag on Arrow Rain arrows. */
     static final String RAIN = "kingdom_core_rain";
@@ -48,17 +48,33 @@ final class ArcherSkills {
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1f, pitch);
     }
 
-    private static boolean tripleShot(ServerPlayer p) {
-        for (float off : new float[] {-8f, 0f, 8f}) p.serverLevel().addFreshEntity(ArcherSignal.mark(arrow(p, off, 3f, 2.5), Kind.FAN));
+    /** Roll glide (Draft): blocks, ticks, hop. Matches the somersault's length. */
+    static final double ROLL_DISTANCE = 6.0;
+    static final int ROLL_TICKS = 8;
+    static final double ROLL_HOP = 0.15;
+
+    /**
+     * Three arrows in a fan that all curve onto one enemy: the one under the crosshair, else the nearest to it
+     * (person 2026-12-19: "the 3 arrows that my bow shoots should all hit the same target"). With nobody in reach
+     * they fly out as a plain fan.
+     */
+    public static boolean tripleShot(ServerPlayer p) {
+        LivingEntity focus = com.dominiontrademarketing.kingdomcore.combat.RangedFeel.focusTarget(p);
+        float spread = focus != null ? 4f : 8f;
+        for (float off : new float[] {-spread, 0f, spread}) {
+            Arrow a = ArcherSignal.mark(arrow(p, off, 3f, 2.5), Kind.FAN);
+            if (focus != null) com.dominiontrademarketing.kingdomcore.combat.RangedFeel.lockOn(p, a, focus);
+            p.serverLevel().addFreshEntity(a);
+        }
         shootSound(p, 1.1f);
         return true;
     }
 
     private static boolean roll(ServerPlayer p) {
         // Rolls the way the player is steering (W A S D, diagonals too); with no key held, rolls backward.
-        Vec3 dir = Abilities.moveDirection(p, Abilities.flatLook(p).scale(-1)).scale(1.3);
-        p.setDeltaMovement(dir.x, 0.3, dir.z);
-        p.hurtMarked = true;
+        Vec3 dir = Abilities.moveDirection(p, Abilities.flatLook(p).scale(-1));
+        // A smooth low glide that matches the somersault, not a shove into the air (person 2026-12-19: "janky").
+        com.dominiontrademarketing.kingdomcore.combat.Dash.start(p, dir, ROLL_DISTANCE * (p.onGround() ? 1 : 0.6), ROLL_TICKS, ROLL_HOP);
         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 15, 4, false, false));
         if (Abilities.hasPassive(p, "archer", "wind_step")) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 60, 1));
         p.serverLevel().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.3, p.getZ(), 10, 0.3, 0.1, 0.3, 0.02);

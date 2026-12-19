@@ -273,6 +273,13 @@ public final class WildSelfTest {
             s.pages().forEach(p -> every.add(p.id()));
             if (s.nextPage(shrineSite, every) != null) bad.add("a page after every page");
 
+            // a survey marks a site's middle and finding it writes down its cache: the two must match up, or the HUD
+            // keeps saying "Explore" for a site already walked through (person 2026-12-19, Fallen Keep)
+            r.sitesMapped.add("fallen_keep|1000|70|1020");
+            if (!WildSites.visited(r, "fallen_keep", 1018, 1004)) bad.add("a site found at its cache 25 blocks from its middle doesn't count as visited");
+            if (WildSites.visited(r, "fallen_keep", 1200, 1200)) bad.add("a far-off site of the same kind counts as visited");
+            if (WildSites.visited(r, "bandit_camp", 1018, 1004)) bad.add("another kind of site counts as visited");
+
             // the journal opens
             WildSites.openJournal(hero);
             if (!r.lore.contains(WildSettings.ARRIVAL)) bad.add("journal didn't give the arrival page");

@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "kingdom_core:level_jigsaw",
   "biomes": "#kingdom_core:has_wild/bandit_camp",
   "step": "surface_structures",
   "spawn_overrides": {},

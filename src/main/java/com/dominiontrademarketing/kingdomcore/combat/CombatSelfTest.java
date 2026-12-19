@@ -104,6 +104,15 @@ public final class CombatSelfTest {
         if (Dodge.avoids(hero, hit)) bad.add("safe without dodging");
         if (!Dodge.use(hero, 0)) bad.add("dodge refused");
         if (Dodge.use(hero, 0)) bad.add("dodge has no cooldown");
+        // The dodge glide eases out (fastest first) and adds up to its distance.
+        double sum = 0, last = Double.MAX_VALUE;
+        for (int i = 0; i < Dodge.TICKS; i++) {
+            double v = Dash.speed(Dodge.DISTANCE, Dodge.TICKS, i);
+            if (v > last) bad.add("dash speeds up at tick " + i);
+            last = v;
+            sum += v;
+        }
+        if (Math.abs(sum - Dodge.DISTANCE) > 1.0E-6) bad.add("dash covers " + sum + " blocks, not " + Dodge.DISTANCE);
         if (!Dodge.avoids(hero, hit)) bad.add("dodge didn't avoid a mob hit");
         if (Dodge.avoids(hero, hero.damageSources().fall())) bad.add("dodge avoided fall damage");
         // the dodged hit opened a counter: the next hit is stronger, once
@@ -323,6 +332,31 @@ public final class CombatSelfTest {
         if (!RangedFeel.pointBlank(hero, dummy)) bad.add("no point-blank shove at 3 blocks");
         else if (dummy.getDeltaMovement().x > -0.3) bad.add("point-blank shove too weak or wrong way (" + dummy.getDeltaMovement() + ")");
         if (RangedFeel.pointBlank(hero, mark)) bad.add("point-blank shove at 10 blocks");
+
+        // Triple Shot: all three arrows curve onto the enemy at the crosshair, even with another enemy right by a
+        // side arrow's line. Its own lane, clear of the mobs the other checks left standing.
+        Monster focusMark = spawn(level, center.offset(10, 0, -6), mobs);
+        Monster side = spawn(level, center.offset(10, 0, -5), mobs);
+        Vec3 fc = focusMark.getBoundingBox().getCenter();
+        Vec3 heroAt = hero.position();
+        float yRot = hero.getYRot(), xRot = hero.getXRot();
+        hero.moveTo(fc.x - 10, focusMark.getY(), fc.z, 0, 0);
+        hero.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, fc);
+        var arrowsBox = hero.getBoundingBox().inflate(3);
+        level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, arrowsBox).forEach(net.minecraft.world.entity.Entity::discard);
+        var focus = RangedFeel.focusTarget(hero);
+        if (focus != focusMark) bad.add("Triple Shot focus is " + (focus == null ? "nobody" : focus == side ? "the side enemy" : focus.toString()));
+        com.dominiontrademarketing.kingdomcore.skills.ArcherSkills.tripleShot(hero);
+        var fan = level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Arrow.class, arrowsBox, a -> a.getTags().contains(Abilities.SKILL_PROJECTILE));
+        if (fan.size() != 3) bad.add("Triple Shot made " + fan.size() + " arrows");
+        for (var a : fan) {
+            int id = RangedFeel.aimTargetId(a);
+            if (id != focusMark.getId()) bad.add("a Triple Shot arrow aims at " + (id == side.getId() ? "the side enemy" : id < 0 ? "nothing" : "entity " + id));
+            a.discard();
+        }
+        side.discard();
+        focusMark.discard();
+        hero.moveTo(heroAt.x, heroAt.y, heroAt.z, yRot, xRot);
 
         // Arcane Burst: every 4th bolt hit.
         RangedFeel.reset();

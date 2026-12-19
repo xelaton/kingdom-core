@@ -26,6 +26,11 @@ public final class Dodge {
     private static final Map<UUID, Long> SAFE_UNTIL = new HashMap<>();
     private static final Map<UUID, Long> COUNTER_UNTIL = new HashMap<>();
 
+    /** Dodge glide (Draft): blocks on the ground (x combat.json power, 60% in the air), over this many ticks, tiny hop. */
+    public static final double DISTANCE = 4.5;
+    public static final int TICKS = 6;
+    public static final double HOP = 0.12;
+
     private Dodge() {}
 
     /** Called when the player taps the dodge key. {@code input} is the movement keys held (KingdomActionPayload bits). */
@@ -39,10 +44,8 @@ public final class Dodge {
 
         Vec3 dir = Abilities.moveDirection(p.getYRot(), input, Abilities.flatLook(p).scale(-1));
         boolean ground = p.onGround();
-        double power = s.power() * (ground ? 1.0 : 0.6) * (p.isInWater() ? 0.5 : 1.0);
-        p.setDeltaMovement(dir.x * power, ground ? 0.25 : Math.max(p.getDeltaMovement().y, 0), dir.z * power);
-        p.hurtMarked = true;
-        p.fallDistance = 0;
+        // A smooth glide on the player's own game (water halves it there), fastest first, then easing into a walk.
+        Dash.start(p, dir, DISTANCE * s.power() * (ground ? 1.0 : 0.6), TICKS, ground ? HOP : 0);
         if (Abilities.hasPassive(p, "archer", "wind_step")) p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 0));
         p.serverLevel().sendParticles(ParticleTypes.CLOUD, p.getX(), p.getY() + 0.2, p.getZ(), 6, 0.25, 0.05, 0.25, 0.02);
         p.serverLevel().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.8f, 1.7f);

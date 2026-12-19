@@ -89,12 +89,14 @@ final class ArcherMotion extends AnimationContainer<IAnimation> {
         Vec3f v = super.get3DTransform(left ? mirror(part) : part, type, delta, left ? reflect(base, type) : base);
         if (left) v = reflect(v, type);
         if (roll) {
-            if (type == TransformType.POSITION && (part.equals("body") || part.equals("torso"))) {
+            // Only "body" (Player Animator's whole-model transform) turns and lifts. "torso" is the chest part alone:
+            // turning both spun the chest twice and lifted it off the legs mid-roll.
+            if (type == TransformType.POSITION && part.equals("body")) {
                 // The pivot is 0.7 blocks up, below the midpoint of the helmeted model.
                 float lift = Mth.sin(Mth.PI * Mth.clamp((age + delta - 2) / 10f, 0, 1));
                 return new Vec3f(v.getX(), v.getY() + .54f * lift * lift, v.getZ());
             }
-            if (type == TransformType.ROTATION && (part.equals("body") || part.equals("torso"))) {
+            if (type == TransformType.ROTATION && part.equals("body")) {
                 // Rotate about the dominant travel axis. Finish a complete turn before the blend out.
                 float f = Mth.clamp((age + delta - 1) / 11f, 0, 1);
                 float angle = (float) (2 * Math.PI * (f - .065 * Math.sin(2 * Math.PI * f)));

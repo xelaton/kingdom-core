@@ -78,7 +78,8 @@ public final class Landmarks {
             if (f.length != 4) continue;
             try {
                 int x = Integer.parseInt(f[1]), y = Integer.parseInt(f[2]), z = Integer.parseInt(f[3]);
-                if (mappedSpots.contains(x + "_" + z)) continue; // found in person: shown as known below
+                // found in person (its cache, or walked into): shown as known below
+                if (mappedSpots.contains(x + "_" + z) || com.dominiontrademarketing.kingdomcore.wild.WildSites.visited(r, f[0], x, z)) continue;
                 out.add(entry("site_" + x + "_" + z, com.dominiontrademarketing.kingdomcore.wild.WildSites.siteName(f[0]), SITE, x, y, z, false));
             } catch (NumberFormatException ignored) {
                 // a bad entry: leave it off the map

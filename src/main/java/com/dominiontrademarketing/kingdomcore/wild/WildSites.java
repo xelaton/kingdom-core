@@ -114,7 +114,79 @@ public final class WildSites {
             if (p.isSpectator()) continue;
             arrive(p);
             for (WildCacheBlockEntity be : cachesNear(p.serverLevel(), p.blockPosition(), reach)) near(p, be, s);
+            if (p.level().dimension() == Level.OVERWORLD) reachMarked(p, s);
         }
+    }
+
+    /** How near a site's middle (from a tower survey) a player must come for it to count as found. */
+    static final int MARKED_REACH = 16;
+    /** How far a site's cache can lie from the site's middle. */
+    static final int SITE_SPAN = 64;
+
+    /**
+     * A site a tower survey marked counts as found once the player walks into it, even if they never come within
+     * discover_radius of its cache: the survey marks the site's middle, and in a big ruin the cache can be far from it
+     * (person 2026-12-19 at Fallen Keep: "it's not marking this as explored even though I did"). Found the usual
+     * way through its cache when that is loaded, else written down at the middle.
+     */
+    static void reachMarked(ServerPlayer p, WildSettings s) {
+        PlayerRecord r = KingdomData.get(p.server).player(p.getUUID());
+        for (String key : List.copyOf(r.sitesRevealed)) {
+            String[] f = key.split("\\|");
+            if (f.length != 4) continue;
+            int x, y, z;
+            try {
+                x = Integer.parseInt(f[1]);
+                y = Integer.parseInt(f[2]);
+                z = Integer.parseInt(f[3]);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (Math.hypot(x - p.getX(), z - p.getZ()) > MARKED_REACH || visited(r, f[0], x, z)) continue;
+            WildCacheBlockEntity cache = cacheOf(p.serverLevel(), f[0], x, z);
+            Site site = cache != null ? siteOf(cache) : settings().site(f[0]);
+            if (cache != null && site != null && !cache.hasFound(p.getUUID())) {
+                discover(p, cache, site);
+            } else {
+                r.sitesMapped.add(f[0] + "|" + x + "|" + y + "|" + z);
+                KingdomData.get(p.server).setDirty();
+            }
+        }
+    }
+
+    /** The loaded cache of a site (by its id) within SITE_SPAN of a spot, nearest first, or null. */
+    @Nullable
+    public static WildCacheBlockEntity cacheOf(ServerLevel level, String siteId, int x, int z) {
+        WildCacheBlockEntity best = null;
+        double bd = Double.MAX_VALUE;
+        BlockPos at = new BlockPos(x, 64, z);
+        for (WildCacheBlockEntity be : cachesNear(level, at, SITE_SPAN)) {
+            if (!siteId.equals(be.site()) && settings().site(be.site()) != null) continue;
+            double d = horizontal(be.getBlockPos(), at);
+            if (d < bd) {
+                bd = d;
+                best = be;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Whether the player has found the site of this id around x z: a found entry of the same site within SITE_SPAN.
+     * The two are written at different spots (a survey marks the site's middle, finding it its cache), so an exact
+     * match never came (the Explore line kept pointing at a site already walked through).
+     */
+    public static boolean visited(PlayerRecord r, String siteId, int x, int z) {
+        for (String m : r.sitesMapped) {
+            String[] f = m.split("\\|");
+            if (f.length != 4 || !f[0].equals(siteId)) continue;
+            try {
+                if (Math.hypot(Integer.parseInt(f[1]) - x, Integer.parseInt(f[3]) - z) <= SITE_SPAN) return true;
+            } catch (NumberFormatException ignored) {
+                // a bad entry
+            }
+        }
+        return false;
     }
 
     /** Every Wild Cache in loaded chunks within {@code radius} blocks (horizontally) of {@code pos}. */
@@ -148,6 +220,11 @@ public final class WildSites {
         // a gold shimmer only this player sees, while their share is still waiting
         Vec3 c = Vec3.atCenterOf(be.getBlockPos());
         p.serverLevel().sendParticles(p, ParticleTypes.WAX_ON, true, c.x, c.y + 0.4, c.z, 4, 0.35, 0.3, 0.35, 0.02);
+        // and a pale light rising over it, the site's goal, seen over the walls of a big ruin (person 2026-12-19:
+        // "kinda hard to navigate")
+        for (int i = 0; i < 12; i++) {
+            p.serverLevel().sendParticles(p, ParticleTypes.END_ROD, true, c.x, c.y + 1.0 + i * 1.2, c.z, 1, 0.05, 0.3, 0.05, 0.0);
+        }
         if (site.guarded() && d <= s.guardRadius()) {
             if (guardsAlive(p.serverLevel(), be) == 0) maybeSpawnGuards(p.serverLevel(), be, site);
         }
@@ -585,8 +662,14 @@ public final class WildSites {
         var holder = structure(level, siteId);
         if (holder == null) return null;
         var gen = level.getChunkSource().getGenerator();
-        var start = holder.value().generate(level.registryAccess(), gen, gen.getBiomeSource(), level.getChunkSource().randomState(),
-                level.getStructureManager(), level.getSeed(), new ChunkPos(pos), 0, level, b -> true);
+        net.minecraft.world.level.levelgen.structure.StructureStart start;
+        LevelJigsaw.ANYWHERE.set(true);   // placed on purpose: the level ground check is for world generation
+        try {
+            start = holder.value().generate(level.registryAccess(), gen, gen.getBiomeSource(), level.getChunkSource().randomState(),
+                    level.getStructureManager(), level.getSeed(), new ChunkPos(pos), 0, level, b -> true);
+        } finally {
+            LevelJigsaw.ANYWHERE.set(false);
+        }
         if (!start.isValid()) return null;
         var bb = start.getBoundingBox();
         ChunkPos min = new ChunkPos(bb.minX() >> 4, bb.minZ() >> 4), max = new ChunkPos(bb.maxX() >> 4, bb.maxZ() >> 4);

@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "kingdom_core:level_jigsaw",
   "biomes": "#kingdom_core:has_wild/bog_hovel",
   "step": "surface_structures",
   "spawn_overrides": {},

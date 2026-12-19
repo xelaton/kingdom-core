@@ -914,7 +914,7 @@ def write_worldgen(built):
                 "element_type": "minecraft:single_pool_element", "location": "kingdom_core:wild/" + s.name,
                 "projection": "rigid", "processors": "minecraft:empty"}}]})
         dump("worldgen/structure/wild_%s.json" % s.name, {
-            "type": "minecraft:jigsaw",
+            "type": "kingdom_core:level_jigsaw",   # jigsaw that only starts on level ground (LevelJigsaw.java)
             "biomes": "#kingdom_core:has_wild/" + s.name,
             "step": "surface_structures",
             "spawn_overrides": {},

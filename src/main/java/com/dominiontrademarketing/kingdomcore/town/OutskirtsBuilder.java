@@ -279,7 +279,12 @@ public final class OutskirtsBuilder {
             boolean[] wet = new boolean[n];
             for (int i = 0; i < n; i++) {
                 natural[i] = TownBuilder.naturalTop(level, cells.get(i)[0], cells.get(i)[1]);
-                wet[i] = !level.getBlockState(new BlockPos(cells.get(i)[0], natural[i], cells.get(i)[1])).getFluidState().isEmpty();
+                // water anywhere across the paved width: the centre alone let marsh pools through as a patchwork
+                // causeway of planks, gravel and cobbles laid on the water (person's screenshot 2026-12-19)
+                int[] c = cells.get(i);
+                for (int k = -plan.roadWidth() / 2; k <= plan.roadWidth() / 2 && !wet[i]; k++) {
+                    wet[i] = RoadKit.waterTop(level, c[0] + c[2] * k, c[1] + c[3] * k) != Integer.MIN_VALUE;
+                }
             }
             // smooth the height along the road (moving average), then no more than 1 up or down per block
             int[] h = new int[n];
@@ -308,7 +313,7 @@ public final class OutskirtsBuilder {
                 int[] c = cells.get(i);
                 int px = c[2], pz = c[3];   // sideways from the road's heading
                 int wide = halfAt(i, n, half);
-                for (int k = -wide - 1; k <= wide + 1; k++) {
+                for (int k = -wide - 1; k <= wide + 1 && !wet[i]; k++) {   // water: a bridge, after the dry road
                     int x = c[0] + px * k, z = c[1] + pz * k;
                     if (inTown(x, z)) continue;
                     boolean edge = Math.abs(k) > wide;
@@ -317,16 +322,6 @@ public final class OutskirtsBuilder {
                     lay(x, z, h[i], edge, wet[i]);
                     if (!edge) core.add(BlockPos.asLong(x, 0, z));
                     if (!edge && !wet[i]) roadH.put(BlockPos.asLong(x, 0, z), h[i]);
-                }
-                // fence rails along a bridge
-                if (wet[i]) {
-                    for (int s : new int[] {-half - 1, half + 1}) {
-                        BlockPos rail = new BlockPos(c[0] + px * s, h[i] + 1, c[1] + pz * s);
-                        if (!inTown(rail.getX(), rail.getZ()) && !core.contains(BlockPos.asLong(rail.getX(), 0, rail.getZ()))) {
-                            TownBuilder.setQuiet(level, rail.below(), Blocks.SPRUCE_PLANKS.defaultBlockState());
-                            TownBuilder.setQuiet(level, rail, Blocks.SPRUCE_FENCE.defaultBlockState());
-                        }
-                    }
                 }
                 if (i > 0 && i % plan.lampEvery() == 0 && !wet[i]) {
                     int side = (i / plan.lampEvery()) % 2 == 0 ? 1 : -1;
@@ -370,6 +365,13 @@ public final class OutskirtsBuilder {
                 }
             }
             for (int[] l : lampsHere) lamp(l[0], l[1], l[2], l[3]);
+            // timber bridges over the water, the same as the wild roads' (RoadKit.bridge)
+            for (int[] run : RoadKit.crossings(level, cells, 0, n, half)) {
+                if (RoadKit.bridge(level, cells, run[0], run[1], half, (x, z) -> !inTown(x, z)) != Integer.MIN_VALUE) {
+                    bridges += run[1] - run[0] + 1;
+                    roadCells += run[1] - run[0] + 1;
+                }
+            }
             // tree tops whose trunks the road cut away
             TownLand.floatingTrees(level, minX - SHOULDER - 8, minZ - SHOULDER - 8, maxX + SHOULDER + 8, maxZ + SHOULDER + 8,
                     town, true, new ArrayList<>());
@@ -685,7 +687,7 @@ public final class OutskirtsBuilder {
         int to = hint == Integer.MIN_VALUE ? from - 8 : hint - 2;
         for (int y = from; y >= to; y--) {
             BlockState s = level.getBlockState(m.set(x, y, z));
-            if (!s.is(Blocks.DIRT_PATH) && !s.is(Blocks.SPRUCE_PLANKS)) continue;
+            if (!RoadKit.isRoadTop(s)) continue;
             if (level.getBlockState(m.set(x, y + 1, z)).getCollisionShape(level, m).isEmpty()
                     && level.getBlockState(m.set(x, y + 2, z)).getCollisionShape(level, m).isEmpty()) return y;
         }
@@ -812,7 +814,7 @@ public final class OutskirtsBuilder {
                         for (int dz = -1; dz <= 1 && !ok; dz++) {
                             int yy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;
                             BlockState s = level.getBlockState(new BlockPos(x + dx, yy, z + dz));
-                            ok = (s.is(Blocks.DIRT_PATH) || s.is(Blocks.SPRUCE_PLANKS))
+                            ok = RoadKit.isRoadTop(s)
                                     && level.getBlockState(new BlockPos(x + dx, yy + 1, z + dz)).isAir()
                                     && level.getBlockState(new BlockPos(x + dx, yy + 2, z + dz)).isAir();
                         }

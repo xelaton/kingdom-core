@@ -257,6 +257,24 @@ public final class Watchtowers {
             Result r = tryBuild(level, t, false);
             if (r == Result.WAIT) continue;
             s.built.put(t.id(), r == Result.BUILT ? s.lastDoor : null);
+            if (r == Result.BUILT) s.approached.add(t.id());
+            s.setDirty();
+        }
+        // towers built before they had a way up to the door (person 2026-12-19: "I can't climb it"): give them one
+        // once their land is loaded and nobody is standing there
+        for (Tower t : all) {
+            BlockPos door = s.built.get(t.id());
+            if (door == null || s.approached.contains(t.id()) || System.nanoTime() > end) continue;
+            ChunkPos c = new ChunkPos(new BlockPos(t.x(), 0, t.z()));
+            boolean loaded = true;
+            for (int dx = -2; dx <= 2 && loaded; dx++) for (int dz = -2; dz <= 2 && loaded; dz++) loaded = level.getChunkSource().getChunkNow(c.x + dx, c.z + dz) != null;
+            if (!loaded) continue;
+            boolean near = false;
+            for (ServerPlayer p : level.players()) near |= Math.hypot(p.getX() - t.x(), p.getZ() - t.z()) < 20;
+            if (near) continue;
+            int n = approach(level, t.x(), door.getY(), t.z(), facing(server, t));
+            KingdomCore.LOGGER.info("Watchtower {}: steps down from the door, {} blocks", t.name(), n);
+            s.approached.add(t.id());
             s.setDirty();
         }
         // a one-time nudge when someone first comes near a tower they haven't surveyed
@@ -298,21 +316,18 @@ public final class Watchtowers {
         String text = null;
         int bx = 0, by = 0, bz = 0;
         double best = Double.MAX_VALUE;
-        // marked but not visited sites (survey reveals); visited ones are in sitesMapped at the same x/z
-        java.util.Set<String> visited = new java.util.HashSet<>();
-        for (String s : r.sitesMapped) {
-            String[] f = s.split("\\|");
-            if (f.length == 4) visited.add(f[1] + "_" + f[3]);
-        }
+        // marked but not visited sites (survey reveals); found ones are in sitesMapped near them (WildSites.visited)
+        String siteId = null;
         for (String key : r.sitesRevealed) {
             String[] f = key.split("\\|");
             if (f.length != 4) continue;
             try {
                 int x = Integer.parseInt(f[1]), y = Integer.parseInt(f[2]), z = Integer.parseInt(f[3]);
-                if (visited.contains(x + "_" + z)) continue;
+                if (WildSites.visited(r, f[0], x, z)) continue;
                 double d = Math.hypot(x - me.getX(), z - me.getZ());
                 if (d > POINTER_SITE || d >= best) continue;
                 best = d;
+                siteId = f[0];
                 text = "Explore: " + WildSites.siteName(f[0]);
                 bx = x; by = y; bz = z;
             } catch (NumberFormatException ignored) {
@@ -331,6 +346,16 @@ public final class Watchtowers {
             bx = t.x(); by = door != null ? door.getY() : me.getY(); bz = t.z();
         }
         if (text == null) return null;
+        // close to a marked site: point at its cache, the site's goal, not at the middle of its walls
+        if (siteId != null && best < WildSites.SITE_SPAN + 32) {
+            WildCacheBlockEntity cache = WildSites.cacheOf(player.serverLevel(), siteId, bx, bz);
+            if (cache != null) {
+                bx = cache.getBlockPos().getX();
+                by = cache.getBlockPos().getY();
+                bz = cache.getBlockPos().getZ();
+                text = "Explore: " + WildSites.siteName(siteId) + ", find its cache";
+            }
+        }
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();
         o.addProperty("text", text);
         o.addProperty("x", bx + 0.5);
@@ -370,7 +395,9 @@ public final class Watchtowers {
         ChunkPos c = new ChunkPos(new BlockPos(t.x(), 0, t.z()));
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
-                if (level.getChunkSource().getChunkNow(c.x + dx, c.z + dz) == null) return Result.WAIT;
+                if (level.getChunkSource().getChunkNow(c.x + dx, c.z + dz) != null) continue;
+                if (!test) return Result.WAIT;
+                level.getChunk(c.x + dx, c.z + dz);   // an admin build or reach check loads its own land
             }
         }
         MinecraftServer server = level.getServer();
@@ -398,10 +425,98 @@ public final class Watchtowers {
         if (OldLandSites.playerMade(level, box, low, base + 4)) return Result.SKIPPED;
         Direction face = facing(server, t);
         build(level, t.x(), base, t.z(), face, t.id());
+        approach(level, t.x(), base, t.z(), face);
         // fast travel lands just inside the door
         Saved.get(server).lastDoor = new BlockPos(t.x() + face.getStepX() * 2, base, t.z() + face.getStepZ() * 2);
         KingdomCore.LOGGER.info("Watchtower built: {} at {} {} {}", t.name(), t.x(), base, t.z());
         return Result.BUILT;
+    }
+
+    /**
+     * A way up to the door: a 3-wide stone path straight out from the door, a level landing first, then following the
+     * land one block at most per block (stone brick stairs on each step, built up on a cobblestone bank where the
+     * hill drops away, cut in where it rises) until it meets the ground. Without it the door hung over the hillside
+     * (person 2026-12-19 at Wrenwood Lookout: "I can't climb it"). Returns how many blocks long it is.
+     *
+     * @param y0 the door's floor level (where a player stands in the doorway)
+     */
+    /** How far out from a tower's middle, straight out from the door, its road ends (on the steps). */
+    public static final int ROAD_END = 10;
+
+    /** Where a tower's road ends: straight out from the door, on its steps. */
+    public static int[] roadEnd(MinecraftServer server, Tower t) {
+        Direction f = facing(server, t);
+        return new int[] {t.x() + f.getStepX() * ROAD_END, t.z() + f.getStepZ() * ROAD_END};
+    }
+
+    /** Builds a tower now if it isn't (play test): its door, or null when its hilltop can't take one. */
+    @Nullable
+    static BlockPos buildNow(ServerLevel level, Tower t) {
+        Saved s = Saved.get(level.getServer());
+        if (s.built.containsKey(t.id())) return s.built.get(t.id());
+        Result r = tryBuild(level, t, true);
+        if (r == Result.WAIT) return null;   // not yet: don't mark it as never
+        s.built.put(t.id(), r == Result.BUILT ? s.lastDoor : null);
+        if (r == Result.BUILT) s.approached.add(t.id());
+        s.setDirty();
+        return s.built.get(t.id());
+    }
+
+    /** Whether the tower is built (false: not yet, or never). */
+    static boolean isBuilt(MinecraftServer server, Tower t) {
+        return Saved.get(server).built.get(t.id()) != null;
+    }
+
+    /** Whether the tower's spot was given up (it will never be built). */
+    static boolean isSkipped(MinecraftServer server, Tower t) {
+        Saved s = Saved.get(server);
+        return s.built.containsKey(t.id()) && s.built.get(t.id()) == null;
+    }
+
+    static int approach(ServerLevel level, int cx, int y0, int cz, Direction face) {
+        int fx = face.getStepX(), fz = face.getStepZ(), px = -fz, pz = fx;
+        int[] stand = new int[48];
+        int n = 0;
+        int sNow = y0;
+        for (int t = 4; t < 4 + stand.length; t++) {
+            int x = cx + fx * t, z = cz + fz * t;
+            int g = Integer.MIN_VALUE;
+            for (int k = -1; k <= 1; k++) g = Math.max(g, OldLandSites.groundAt(level, x + px * k, z + pz * k));
+            int next = t <= 5 ? y0 : Math.max(sNow - 1, Math.min(sNow + 1, g));
+            if (!level.getFluidState(new BlockPos(x, g - 1, z)).isEmpty()) next = Math.max(next, g);
+            stand[n++] = next;
+            if (t >= ROAD_END && next == g) break;   // at least out to where the road comes in
+            sNow = next;
+        }
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        Direction toward = face.getOpposite();
+        for (int i = 0; i < n; i++) {
+            int t = 4 + i, sY = stand[i];
+            // the upper cell of a step gets a stair that climbs toward the higher side
+            Direction stair = null;
+            if (i + 1 < n && stand[i + 1] == sY - 1) stair = toward;           // lower further out: climb toward the door
+            else if (i + 1 < n && stand[i + 1] == sY + 1) stair = null;        // the next cell is the upper one
+            if (i > 0 && stand[i - 1] == sY - 1) stair = face;                 // lower toward the door: climb outward
+            for (int k = -1; k <= 1; k++) {
+                int x = cx + fx * t + px * k, z = cz + fz * t + pz * k;
+                int g = OldLandSites.groundAt(level, x, z);
+                // a bank under the path where the land falls away
+                for (int y = Math.min(g, sY - 1); y < sY - 1; y++) {
+                    if (level.getBlockState(m.set(x, y, z)).canBeReplaced() || level.getBlockState(m).isAir()) {
+                        level.setBlock(m, Blocks.COBBLESTONE.defaultBlockState(), 2 | 16);
+                    }
+                }
+                BlockState top = stair != null
+                        ? Blocks.STONE_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, stair)
+                        : ((x * 31 + z * 17) & 3) == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : Blocks.STONE_BRICKS.defaultBlockState();
+                level.setBlock(m.set(x, sY - 1, z), top, 2 | 16);
+                // room to walk: nothing in the way above
+                for (int y = sY; y < sY + 4; y++) {
+                    if (!level.getBlockState(m.set(x, y, z)).isAir()) level.setBlock(m, Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
+        }
+        return n;
     }
 
     /** The door faces town. */
@@ -758,6 +873,7 @@ public final class Watchtowers {
                 return Chat.info(t.name() + " can't stand on its hilltop (" + r + "), trying the next one...");
             }
             s.built.put(t.id(), s.lastDoor);
+            s.approached.add(t.id());
             s.setDirty();
         }
         BlockPos door = s.built.get(t.id());
@@ -895,6 +1011,8 @@ public final class Watchtowers {
         final Map<Integer, BlockPos> built = new HashMap<>();
         boolean planned;
         @Nullable BlockPos lastDoor;
+        /** Towers that have their way up to the door (built with it, or given one later). */
+        final java.util.Set<Integer> approached = new java.util.HashSet<>();
 
         static Saved get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Saved::new, Saved::load, null), FILE);
@@ -909,6 +1027,7 @@ public final class Watchtowers {
                 s.towers.add(t);
                 if (o.contains("door")) s.built.put(t.id(), BlockPos.of(o.getLong("door")));
                 else if (o.getBoolean("skipped")) s.built.put(t.id(), null);
+                if (o.getBoolean("approached")) s.approached.add(t.id());
             }
             return s;
         }
@@ -928,6 +1047,7 @@ public final class Watchtowers {
                     if (d != null) o.putLong("door", d.asLong());
                     else o.putBoolean("skipped", true);
                 }
+                if (approached.contains(t.id())) o.putBoolean("approached", true);
                 list.add(o);
             }
             tag.put("towers", list);

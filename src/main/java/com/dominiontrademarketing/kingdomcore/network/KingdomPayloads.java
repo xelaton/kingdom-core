@@ -121,6 +121,23 @@ public final class KingdomPayloads {
         }
     }
 
+    /** A smooth dash for the player's own game to run (combat/Dash): direction, blocks, ticks, hop. */
+    public record Dash(float x, float z, float distance, int ticks, float hop) implements CustomPacketPayload {
+        public static final Type<Dash> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(KingdomCore.MODID, "dash"));
+        public static final StreamCodec<ByteBuf, Dash> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, Dash::x,
+                ByteBufCodecs.FLOAT, Dash::z,
+                ByteBufCodecs.FLOAT, Dash::distance,
+                ByteBufCodecs.VAR_INT, Dash::ticks,
+                ByteBufCodecs.FLOAT, Dash::hop,
+                Dash::new);
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Records what fake players are sent (the CI boot check saves the screens for the client layout check). */
     @javax.annotation.Nullable
     public static java.util.function.Consumer<CustomPacketPayload> recorder;
@@ -133,7 +150,7 @@ public final class KingdomPayloads {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("5");
+        PayloadRegistrar registrar = event.registrar("6");
         KingdomActionPayload.register(registrar);
         com.dominiontrademarketing.kingdomcore.update.ClientVersion.registerPayload(registrar);
         // The client classes are only touched when a packet arrives, which only happens on a client.
@@ -145,6 +162,9 @@ public final class KingdomPayloads {
         }));
         registrar.playToClient(CombatFx.TYPE, CombatFx.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (FMLEnvironment.dist.isClient()) com.dominiontrademarketing.kingdomcore.client.CombatFxClient.receive(payload);
+        }));
+        registrar.playToClient(Dash.TYPE, Dash.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (FMLEnvironment.dist.isClient()) com.dominiontrademarketing.kingdomcore.client.DashClient.receive(payload);
         }));
         registrar.playToClient(Mates.TYPE, Mates.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (FMLEnvironment.dist.isClient()) com.dominiontrademarketing.kingdomcore.client.MatesClient.receive(payload.json());

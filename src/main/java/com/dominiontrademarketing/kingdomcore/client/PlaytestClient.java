@@ -2033,8 +2033,10 @@ public final class PlaytestClient {
         });
         // dodge: a short tap of the dodge key throws the player backwards across the pad
         final double[] fastest = new double[1];
+        final net.minecraft.world.phys.Vec3[] dodgeFrom = new net.minecraft.world.phys.Vec3[1];
         run(s, () -> {
             fastest[0] = 0;
+            dodgeFrom[0] = Minecraft.getInstance().player.position();
             KeyMapping k = key("key.kingdom_core.dodge");
             if (k == null) problem("no dodge key");
             else k.setDown(true);
@@ -2057,6 +2059,18 @@ public final class PlaytestClient {
                     + (KingdomClient.dodgesSent - sentBefore[0]) + ", on ground " + Minecraft.getInstance().player.onGround()
                     + ", riding " + Minecraft.getInstance().player.isPassenger());
             return fastest[0] >= 0.4 ? null : "tapping the dodge key didn't throw the player (top speed " + fastest[0] + ")";
+        });
+        // smooth glide: the player's own game runs the dash, easing out tick by tick, and it covers a real distance
+        check(s, () -> {
+            var p = Minecraft.getInstance().player;
+            double moved = Math.hypot(p.getX() - dodgeFrom[0].x, p.getZ() - dodgeFrom[0].z);
+            var sp = DashClient.speeds;
+            note("dodge glide: " + String.format(Locale.ROOT, "%.2f", moved) + " blocks, speeds " + sp.stream()
+                    .map(v -> String.format(Locale.ROOT, "%.2f", v)).toList());
+            if (sp.size() < com.dominiontrademarketing.kingdomcore.combat.Dodge.TICKS) return "the dodge glide ran " + sp.size() + " ticks, not "
+                    + com.dominiontrademarketing.kingdomcore.combat.Dodge.TICKS;
+            for (int i = 1; i < sp.size(); i++) if (sp.get(i) > sp.get(i - 1) + 1.0E-6) return "the dodge glide sped up again at tick " + i + " " + sp;
+            return moved >= 3 && moved <= 7 ? null : "the dodge moved " + moved + " blocks (want 3 to 7)";
         });
         // hits on a practice dummy: damage numbers, then a sneaking heavy swing
         cmd(s, "summon minecraft:husk ^ ^ ^2 {NoAI:1b,PersistenceRequired:1b,Tags:[\"pt_dummy\"],Health:1000f,attributes:[{id:\"minecraft:generic.max_health\",base:1000}]}");
@@ -3254,6 +3268,11 @@ public final class PlaytestClient {
                 if (paved * 10 < cells * 7) return "only " + paved + " of " + cells + " road cells are paved (chat: " + chatSince() + ")";
                 if (step > 1) return "the road has a step of " + step + " blocks (chat: " + chatSince() + ")";
                 if (chatSince().contains("NO route")) return "the road is a straight line, no route was found (chat: " + chatSince() + ")";
+                var cut = java.util.regex.Pattern.compile("deepest cut (\\d+)").matcher(chatSince());
+                if (cut.find() && Integer.parseInt(cut.group(1)) > 8) return "the road cuts " + cut.group(1) + " blocks deep into the land: a pit beside it (chat: " + chatSince() + ")";
+                // one-wide spikes beside a diagonal road (person 2026-12-19 by the Fallen Keep: "awful generation")
+                var spikes = java.util.regex.Pattern.compile("pillars (\\d+)").matcher(chatSince());
+                if (spikes.find() && Integer.parseInt(spikes.group(1)) > 2) return "the road left " + spikes.group(1) + " one-wide pillars of ground beside it (chat: " + chatSince() + ")";
                 // a full-block step every other cell is a staircase to jump up, not a road
                 return jumps * 4 > paved ? "the road is a staircase: " + jumps + " jumps in " + paved + " paved cells (chat: " + chatSince() + ")" : null;
             });
@@ -3285,6 +3304,37 @@ public final class PlaytestClient {
                 cmd(y, "gamemode survival");
             });
             cmd(x, "time set noon");
+            // a road bridge over water: raised plank deck, rails, lanterns, piles, stair ramps (RoadKit.bridge)
+            run(x, () -> chatMark = CHAT.size());
+            cmd(x, "kingdom admin wild roads bridge");
+            waitFor(x, "a road bridge", () -> chatSince().contains("BRIDGE demo"), 20 * 30);
+            check(x, () -> {
+                var m = java.util.regex.Pattern.compile("BRIDGE demo .*?deck y (-?\\d+), water y (-?\\d+)").matcher(chatSince());
+                if (!m.find()) return "no road bridge was built (chat: " + chatSince() + ")";
+                int deck = Integer.parseInt(m.group(1)), water = Integer.parseInt(m.group(2));
+                return deck - water < 1 ? "the bridge deck lies on the water (deck y " + deck + ", water y " + water + ")" : null;
+            });
+            cmd(x, "gamemode spectator");
+            waitTicks(x, 80);
+            shot(x, "road-bridge");
+            cmd(x, "time set 13000");
+            waitTicks(x, 60);
+            shot(x, "road-bridge-night");
+            cmd(x, "time set noon");
+            // the far end: the road carries on up the tower's steps to its door, walkable all the way
+            run(x, () -> chatMark = CHAT.size());
+            cmd(x, "gamemode survival");
+            cmd(x, "kingdom admin wild roads reach");
+            waitFor(x, "the walk to a tower door", () -> chatSince().contains("REACH "), 20 * 240);
+            check(x, () -> chatSince().contains("REACH ") && chatSince().contains("walkable") ? null
+                    : "a player can't walk from the road up to the tower door (chat: " + chatSince() + ")");
+            cmd(x, "gamemode spectator");
+            waitTicks(x, 80);
+            shot(x, "road-tower-steps");
+            later(x, y -> {
+                cmd(y, String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", at[0], at[1], at[2]));
+                cmd(y, "gamemode survival");
+            });
         });
     }
 

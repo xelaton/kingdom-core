@@ -186,6 +186,26 @@ public final class RangedFeel {
         }
     }
 
+    /** Locks a skill arrow onto a chosen enemy (a volley that should all land on one target). */
+    public static void lockOn(ServerPlayer p, AbstractArrow arrow, LivingEntity target) {
+        arrow.addTag(AIMED);
+        arrow.getPersistentData().putInt(AIM_TARGET, target.getId());
+        steer(arrow);
+    }
+
+    /** The enemy a volley should land on: the one under the crosshair, else the one nearest it in the aim cone. */
+    @javax.annotation.Nullable
+    public static LivingEntity focusTarget(ServerPlayer p) {
+        LivingEntity t = Abilities.lookTarget(p, AIM_RANGE);
+        return t != null ? t : aimTarget(p, p.getEyePosition(), p.getViewVector(1f));
+    }
+
+    /** The enemy an aimed arrow is curving onto, or -1. */
+    public static int aimTargetId(AbstractArrow arrow) {
+        var data = arrow.getPersistentData();
+        return data.contains(AIM_TARGET) ? data.getInt(AIM_TARGET) : -1;
+    }
+
     /** A crisp layer on the bow twang for the shooter, so a quick shot feels like a shot. */
     static void shootFx(ServerPlayer p) {
         p.playNotifySound(SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.35f, 1.6f + p.getRandom().nextFloat() * 0.2f);

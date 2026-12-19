@@ -168,6 +168,7 @@
     "classes": [
       "src/main/resources/assets/kingdom_core/player_animations/**",
       "src/main/java/com/dominiontrademarketing/kingdomcore/skills/**",
+      "src/main/java/com/dominiontrademarketing/kingdomcore/anim/**",
       "src/main/java/com/dominiontrademarketing/kingdomcore/rules/ClassDefinition.java",
       "src/main/java/com/dominiontrademarketing/kingdomcore/rules/SkillTree.java",
       "src/main/resources/data/kingdom_core/kingdom_classes/**",
@@ -299,6 +300,7 @@
       "src/main/resources/data/kingdom_core/kingdom_settings/combat.json",
       "src/main/resources/data/kingdom_core/weapon_attributes/**",
       "src/main/java/com/dominiontrademarketing/kingdomcore/client/RangedFeelClient.java",
+      "src/main/java/com/dominiontrademarketing/kingdomcore/client/DashClient.java",
       "src/main/java/com/dominiontrademarketing/kingdomcore/gear/GearWeapons.java",
       "src/main/java/com/dominiontrademarketing/kingdomcore/enemy/AntiKite.java",
       "src/main/java/com/dominiontrademarketing/kingdomcore/client/ShoulderCam.java",

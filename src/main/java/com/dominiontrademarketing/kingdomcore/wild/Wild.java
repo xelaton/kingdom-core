@@ -53,7 +53,9 @@ public final class Wild {
                                         .then(Commands.literal("build").executes(c -> reply(c, Watchtowers::adminBuild)))
                                         .then(Commands.literal("top").executes(c -> reply(c, Watchtowers::adminTop))))
                                 .then(Commands.literal("roads").executes(c -> reply(c, WildRoads::adminInfo))
-                                        .then(Commands.literal("build").executes(c -> reply(c, WildRoads::adminBuild))))
+                                        .then(Commands.literal("build").executes(c -> reply(c, WildRoads::adminBuild)))
+                                        .then(Commands.literal("bridge").executes(c -> reply(c, WildRoads::adminBridge)))
+                                        .then(Commands.literal("reach").executes(c -> reply(c, WildRoads::adminReach))))
                                 .then(Commands.literal("find").then(siteArg().executes(c -> reply(c, p -> WildSites.adminFind(p, StringArgumentType.getString(c, "site"))))))
                                 .then(Commands.literal("place").then(siteArg().executes(c -> reply(c, p -> WildSites.adminPlace(p, StringArgumentType.getString(c, "site"))))))
                                 .then(Commands.literal("set").then(siteArg().executes(c -> reply(c, p -> WildSites.adminSet(p, StringArgumentType.getString(c, "site")))))))));
