@@ -41,6 +41,7 @@ public final class SkillAnimClient {
 
     static void init(IEventBus modBus) {
         modBus.addListener(MageHand::register);
+        modBus.addListener(WarriorHand::register);
         NeoForge.EVENT_BUS.addListener(MageCastFx::tick);
         NeoForge.EVENT_BUS.addListener(MageCastFx::render);
         ArcherFx.register();
@@ -59,6 +60,8 @@ public final class SkillAnimClient {
             if (animation.equals("archer_roll")) ArcherFx.roll(player);
             if (mc.player == player) MageHand.play(mc.player, animation);
             MageCastFx.replace(player, animation);
+            WarriorFx.replace(player, animation);
+            if (mc.player == player) WarriorHand.play(mc.player, animation);
             if (animation.isEmpty()) Layer.stop(player);
             else if (Layer.play(player, animation)) played++;
         }
@@ -91,7 +94,10 @@ public final class SkillAnimClient {
             }
             IAnimation clip = playable.playAnimation();
             int fade = 2;
-            if (animation.startsWith("archer_")) {
+            if (WarriorHand.supported(animation)) {
+                clip = new WarriorMotion(player, animation, clip);
+                fade = layer.isActive() ? 3 : 1;
+            } else if (animation.startsWith("archer_")) {
                 clip = new ArcherMotion(player, animation, clip);
                 fade = layer.isActive() ? 2 : 1;
             } else if (animation.startsWith("mage_")) {
