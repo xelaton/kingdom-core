@@ -98,7 +98,7 @@ raise, 0.5x + shove + slow). Lunge: every 3 s (2.25 s enraged) anyone over 8 blo
 Nightmare steed below 50%: warded for 1.8 s while it comes, then he rides and charges along 20-block red lanes
 (2.4 blocks wide, marked 1.2 s ahead, 0.9 s enraged; 1.2x + throw). After the third charge the steed throws him:
 dazed 4 s. On foot for 20 s, then it comes again. Walks 0.3. Drops Oathsteel (gear tier 16 part) and the trophy.
-Hall enemies: bandits, duskblades, grave knights, bone callers, werewolves, wolves, ghouls, bloodthralls, vampires,
+Hall enemies: bandits, duskblades, barrow knights, bone callers, werewolves, wolves, ghouls, bloodthralls, vampires,
 banshees; guardians The Black Seneschal and Sir Corvin the Faithless.
 
 ## The Hollow King (15, final)
