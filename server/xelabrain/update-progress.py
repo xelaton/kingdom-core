@@ -423,6 +423,9 @@ def tick(env, state):
                 t["text"] = text
         if stage["kind"] in ("live", "held") and t.get("text") == text:
             log(f"Update {t['batch'][:7]}: {stage['kind']}.")
+            if stage["kind"] == "live" and t.get("message_id"):
+                # post-update-notes.py skips what this bar already showed
+                state["covered"] = (state.get("covered") or [])[-60:] + list(t["prs"])
             continue  # finished: the message stays as it is
         if now - t["seen"] > 6 * 3600:
             continue  # stuck for hours: stop editing

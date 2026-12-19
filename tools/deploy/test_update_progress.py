@@ -104,6 +104,7 @@ check("published: restarting the server", "restarting the server" in f.edits[-1]
 
 f.local["deployed-commit.txt"] = "M6"
 f.minutes(2); state = up.tick(f, state)
+check("live: its pull requests are remembered for the notes", 5 in state.get("covered", []) and 6 in state["covered"])
 check("deployed: live at 100%, then no more edits", "Update is live" in f.edits[-1][1] and not state["trackers"])
 n = len(f.edits)
 f.minutes(1); state = up.tick(f, state)
@@ -130,6 +131,37 @@ f.gone = True; f.minutes(1); f.run = {"id": 11, "status": "in_progress", "conclu
                                       "run_started_at": iso(f.t), "updated_at": iso(f.t)}
 f.minutes(3); state = up.tick(f, state)
 check("deleted message: dropped, not posted again", not state["trackers"] and len(f.posts) == 3)
+
+# post-update-notes.py leaves out what a bar already showed
+import json, subprocess, tempfile
+spec2 = importlib.util.spec_from_file_location("notes", os.path.join(ROOT, "server/xelabrain/post-update-notes.py"))
+notes = importlib.util.module_from_spec(spec2)
+spec2.loader.exec_module(notes)
+with tempfile.TemporaryDirectory() as d:
+    repo, srv = os.path.join(d, "repo"), os.path.join(d, "srv")
+    os.makedirs(os.path.join(srv, "update-progress"))
+    g = lambda *a: subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "init", "-q", repo], check=True)
+    g("config", "user.email", "ci@example.com"); g("config", "user.name", "ci")
+    g("commit", "-q", "--allow-empty", "-m", "start"); old = g("rev-parse", "HEAD")
+    g("commit", "-q", "--allow-empty", "-m", "Merge pull request #5 (batch)", "-m", "Shiny new mounts")
+    g("commit", "-q", "--allow-empty", "-m", "Merge pull request #9 (batch)", "-m", "Hand-merged fix for bridges")
+    new = g("rev-parse", "HEAD")
+    with open(os.path.join(srv, "update-progress", "state.json"), "w") as f:
+        json.dump({"covered": [5]}, f)
+    covered = notes.bar_covered(srv)
+    left = notes.merged_titles(repo, old, new, covered)
+    check("notes: a change the bar showed is left out, others stay", left == ["Hand-merged fix for bridges"])
+    with open(os.path.join(srv, "update-progress", "state.json"), "w") as f:
+        json.dump({"covered": [5, 9]}, f)
+    os.environ.update(SERVER_DIR=srv, REPO_DIR=repo)
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "server/xelabrain/post-update-notes.py"), "--dry-run", old, new],
+                         capture_output=True, text=True, env=os.environ).stdout
+    check("notes: nothing posted when the bar showed it all", "already lists this update" in out)
+    os.remove(os.path.join(srv, "update-progress", "state.json"))
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "server/xelabrain/post-update-notes.py"), "--dry-run", old, new],
+                         capture_output=True, text=True, env=os.environ).stdout
+    check("notes: no bar, full post as before", "Shiny new mounts" in out and "bridges" in out)
 
 print("Update progress: all checks passed." if not FAILS else f"Update progress: {len(FAILS)} check(s) failed")
 sys.exit(1 if FAILS else 0)

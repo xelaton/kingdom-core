@@ -7,7 +7,8 @@ autodeploy.sh runs it once the new version is up:
 The notes are the titles of the pull requests merged between the two commits (the batch merge
 writes them as "Merge pull request #N (batch)" with the title as the body). Titles about the
 build machinery (CI, play tests, boot check) are left out, because players can't see those.
-Nothing player-facing in the range: nothing is posted.
+Nothing player-facing in the range: nothing is posted. Pull requests that a progress bar
+(update-progress.py) already listed in #updates are left out, so an update isn't announced twice.
 
 It posts as the Kingdom Core bot, with the botToken already saved in
 ~/kingdom-core-server/config/kingdom_core-discord.json (never stored in the repo). The bot's role
@@ -49,20 +50,35 @@ FOOTER = ("To get it: close Minecraft and start it again from the **Kingdom Core
           "Found a bug? Tell us in <#1583433159796719677>.")
 
 
-def merged_titles(repo, old, new):
-    """Pull request titles merged in old..new, oldest first."""
+def merged_titles(repo, old, new, skip=()):
+    """Pull request titles merged in old..new, oldest first, leaving out the numbers in skip."""
     out = subprocess.run(
         ["git", "-C", repo, "log", "--reverse", "--first-parent", "--format=%s%x1f%b%x1e", f"{old}..{new}"],
         capture_output=True, text=True, check=True).stdout
     titles = []
     for entry in out.split("\x1e"):
         subject, _, body = entry.strip().partition("\x1f")
-        if not MERGE.match(subject):
+        m = MERGE.match(subject)
+        if not m or int(m.group(1)) in skip:
             continue
         lines = [line.strip() for line in body.splitlines() if line.strip()]
         if lines:
             titles.append(lines[0])
     return titles
+
+
+def bar_covered(server_dir):
+    """Pull request numbers that a progress bar (update-progress.py) already showed in #updates."""
+    try:
+        with open(os.path.join(server_dir, "update-progress", "state.json"), encoding="utf-8") as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    nums = set(state.get("covered") or [])
+    for t in state.get("trackers") or []:
+        if t.get("message_id"):
+            nums.update(t.get("prs") or [])
+    return nums
 
 
 def player_notes(titles):
@@ -173,7 +189,11 @@ def main(argv):
         if len(args) != 2:
             print(__doc__)
             return 2
-        notes = player_notes(merged_titles(repo_dir, args[0], args[1]))
+        covered = bar_covered(server_dir)
+        notes = player_notes(merged_titles(repo_dir, args[0], args[1], covered))
+        if not notes and covered and merged_titles(repo_dir, args[0], args[1]):
+            print("The progress bar in #updates already lists this update; no separate post.")
+            return 0
         if not notes:
             print("Nothing players would notice in this update; no post.")
             return 0
